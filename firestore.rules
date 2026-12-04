@@ -105,7 +105,22 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Data bundles (terminals-N, companies-N, pipelines-N, manifest), written by the
+    // Rig tracker data (V598): rigs (document id = rig key), fields (field id) and basins (BA####),
+    // written by the companies-and-bundles seeder and also packed into bundles/rigs-N, fields-N, basins-N.
+    match /rigs/{doc} {
+      allow read:  if isAdmin() || isApprovedUser();
+      allow write: if isAdmin();
+    }
+    match /fields/{doc} {
+      allow read:  if isAdmin() || isApprovedUser();
+      allow write: if isAdmin();
+    }
+    match /basins/{doc} {
+      allow read:  if isAdmin() || isApprovedUser();
+      allow write: if isAdmin();
+    }
+
+    // Data bundles (terminals-N, companies-N, pipelines-N, rigs-N, fields-N, basins-N, manifest), written by the
     // companies-and-bundles seeder. Same approval-gated read as terminals.
     match /bundles/{doc} {
       allow read:  if isAdmin() || isApprovedUser();

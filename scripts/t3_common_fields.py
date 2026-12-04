@@ -549,21 +549,12 @@ PROCESS_LABEL = {
     'gas-processing-lng-lpg': ('gas processing, LNG or LPG plant', 'gas processing, LNG or LPG plants'),
     'offshore-production': ('offshore production facility', 'offshore production facilities'),
 }
-TYPE_MAP = {'port': 'port-terminal', 'inland': 'inland-terminal', 'floating': 'floating-facility', 'pipeline': 'pipeline'}
-# Location type values allowed in the export (T3 section 13, decided 27 Nov 2026).
-LOCATION_TYPES = ('port-terminal', 'inland-terminal', 'floating-facility', 'process-facility', 'pipeline')
-
-
-def location_type(t):
-    """T3 location type for one facility record. A process-only site (no storage class)
-    is a process-facility, not a terminal (decided 27 Nov 2026)."""
-    cls = t.get('facilityClass') or []
-    raw = t.get('type')
-    if raw == 'floating':
-        return 'floating-facility'
-    if 'process' in cls and 'storage' not in cls:
-        return 'process-facility'
-    return TYPE_MAP.get(raw, 'inland-terminal')
+TYPE_MAP = {'port': 'port-terminal', 'inland': 'inland-terminal', 'floating': 'floating-facility', 'pipeline': 'pipeline',
+            'registered': 'registered-office', 'field': 'oil-gas-field', 'rig': 'rig'}
+# Fields and rigs (decided 3 Dec 2026) are company locations in Tankonomics, like terminals and pipelines.
+# Office locations (decided 25 Nov 2026): hqCity is the head office; a registered office in another city or
+# country is exported as its own location, city and country only (no coordinates are invented).
+OFFICE_TYPES = ('registered-office',)
 # Category for companies that own or operate a pipeline (added 22 Nov 2026 with pipeline locations).
 PIPELINE_CATEGORY = 'pipelines'
 PIPE_LABEL = ('pipeline', 'pipelines')
@@ -571,6 +562,14 @@ RELATIONSHIPS = ('subsidiary', 'joint-venture', 'division', 'brand-of')
 SLUG_RE = re.compile(r'^[a-z0-9]+(-[a-z0-9]+)*$')
 # Words that mark research notes, sources or tagging reasons. A public description must contain none.
 NOTE_RE = re.compile(r'https?://|www\.|\bsource\b|\btier\b|\bverif|\bnote\b|\bTB\b|\bLEI\b|registry|\bCO\d{5}\b|\bper the\b|\bunconfirmed\b|\bLow\b', re.I)
+
+
+def city_key(city):
+    """Compare cities without case, accents, punctuation or a trailing ' City' ('Taipei City' = 'Taipei')."""
+    import unicodedata
+    k = unicodedata.normalize('NFKD', city or '').encode('ascii', 'ignore').decode().lower()
+    k = re.sub(r'[^a-z0-9]+', ' ', k).strip()
+    return re.sub(r' city$', '', k)
 
 
 def country_code(value):

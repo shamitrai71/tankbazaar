@@ -25,8 +25,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import t3_common_fields as F  # noqa: E402
 
-# Facility links use #terminal-<id>, the form Tankonomics reads (decided 27 Nov 2026).
-FACILITY_URL = 'https://tankbazaar.com/#terminal-{}'
+FACILITY_URL = 'https://tankbazaar.com/#/facility/{}'
 PIPE_URL = 'https://tankbazaar.com/#/pipeline/{}'
 PIPE_KEYS = {}  # pipeline id -> app URL key (same rule as tbUniqueKeys in index.html)
 
@@ -68,10 +67,14 @@ def load(term_html, co_html):
         pipes = _const(ch, 'PIPELINES')
     except SystemExit:
         pipes = []
-    return terms, comps, rp, retired, pipes
+    try:
+        fields = _const(ch, 'FIELDS')
+    except SystemExit:
+        fields = []
+    return terms, comps, rp, retired, pipes, fields
 
 
-def build(terms, comps, rp, retired, now, pipes=()):
+def build(terms, comps, rp, retired, now, pipes=(), fields=()):
     T = {int(t['id']): t for t in terms}
     comps = [c for c in comps if c['id'] not in retired]
     byid = {c['id']: c for c in comps}
@@ -83,6 +86,12 @@ def build(terms, comps, rp, retired, now, pipes=()):
     regc = rp.get('companies', {})
     # Pipelines (22 Nov 2026): a pipeline's "ci" lists the TB companies that own or operate it;
     # "cr" (optional) gives each company's role. Each linked pipeline is exported as a location.
+    # Oil and gas fields (V598, decided 3 Dec 2026): rigs and fields live as company locations in
+    # Tankonomics; a field's "ci" lists the TB companies linked to it, "cr" their roles.
+    fields_by_co = {}
+    for fl in fields:
+        for cid in fl.get('ci') or []:
+            fields_by_co.setdefault(cid, []).append(fl)
     pipes_by_co = {}
     for i, p in enumerate(pipes):
         for cid in p.get('ci') or []:
@@ -142,7 +151,7 @@ def build(terms, comps, rp, retired, now, pipes=()):
             lid = f"tb-{t['id']}"
             locs.append({
                 'id': lid, 'tbTerminalId': int(t['id']), 'role': r,
-                'type': F.location_type(t), 'name': t.get('name', ''),
+                'type': F.TYPE_MAP.get(t.get('type'), 'inland-terminal'), 'name': t.get('name', ''),
                 'address': '', 'city': t.get('city', ''), 'state': '',
                 'countryCode': tcc, 'country': F.country_name(tcc),
                 'lat': t.get('lat'), 'lng': t.get('lng'), 'googlePlaceId': t.get('placeId', '') or '',
@@ -168,6 +177,30 @@ def build(terms, comps, rp, retired, now, pipes=()):
                 'capacityMtpa': p.get('mt'), 'origin': p.get('o', ''), 'destination': p.get('d', ''),
                 'googlePlaceId': '', 'facilityClass': [], 'processType': [], 'primaryClass': 'pipeline',
                 'externalUrl': PIPE_URL.format(PIPE_KEYS.get(p['id'], '')),
+            })
+        for fl in fields_by_co.get(c['id'], []):
+            if not isinstance(fl.get('lat'), (int, float)) or not isinstance(fl.get('lng'), (int, float)):
+                continue
+            r = F.location_role((fl.get('cr') or {}).get(c['id'], 'Operator')) or 'operator'
+            fcc = F.country_code(fl.get('c'))
+            locs.append({
+                'id': 'tb-F' + str(fl['id']), 'tbFieldId': str(fl['id']), 'role': r, 'type': 'oil-gas-field', 'name': fl.get('n', ''),
+                'address': '', 'city': '', 'state': '', 'countryCode': fcc, 'country': F.country_name(fcc),
+                'lat': fl['lat'], 'lng': fl['lng'], 'status': fl.get('st', ''), 'fuel': fl.get('fuel', ''),
+                'basin': fl.get('basin', ''), 'googlePlaceId': '', 'facilityClass': [], 'processType': [],
+                'primaryClass': 'upstream', 'externalUrl': '',
+            })
+        hqn = F.city_key(hq)
+        for i, l in enumerate(x for x in c.get('locations', []) if x.get('kind') == 'registered' and x.get('city')):
+            rcc = F.country_code(l.get('country')) or cc
+            if F.city_key(l['city']) == hqn and rcc == cc:
+                continue
+            rcity = l['city'].title() if l['city'].isupper() else l['city']
+            locs.append({
+                'id': f"tb-{c['id']}-ro" + (f"{i + 1}" if i else ''), 'role': '', 'type': 'registered-office',
+                'name': 'Registered office', 'address': '', 'city': rcity, 'state': l.get('region', '') or '',
+                'countryCode': rcc, 'country': F.country_name(rcc), 'lat': None, 'lng': None,
+                'googlePlaceId': '', 'facilityClass': [], 'processType': [], 'primaryClass': '', 'externalUrl': '',
             })
         rel = c.get('parentRelationship') or ('joint-venture' if c.get('kind') == 'joint venture' else 'subsidiary')
         public.append({
@@ -225,14 +258,16 @@ def check(public, private):
             loc_total += 1
             if PUBLIC_FORBIDDEN & set(l.keys()):
                 fails['noRegistrationFields'].append(s + '/' + l.get('id', '?'))
-            if not re.match(r'^tb-(\d+|PL\d{5})$', l.get('id', '')):
+            if not re.match(r'^tb-(\d+|PL\d{5}|CO\d{5}-ro\d*|F[A-Za-z0-9_-]+)$', l.get('id', '')):
                 fails['locationId'].append(s + '/' + str(l.get('id')))
-            if l.get('type') not in F.LOCATION_TYPES:
+            if l.get('type') not in F.TYPE_MAP.values():
                 fails['locationType'].append(l.get('id'))
-            if not l.get('city') and l.get('type') != 'pipeline':
+            if not l.get('city') and l.get('type') not in ('pipeline', 'oil-gas-field', 'rig'):
                 fails['locationCity'].append(l.get('id'))
             if not l.get('countryCode'):
                 fails['locationCountry'].append(l.get('id'))
+            if l.get('type') in F.OFFICE_TYPES:
+                continue  # offices carry city and country only
             if not isinstance(l.get('lat'), (int, float)) or not isinstance(l.get('lng'), (int, float)):
                 fails['locationLatLng'].append(l.get('id'))
     bad_companies = {x.split('/')[0] for k, v in fails.items() if not k.startswith('location') for x in v}
@@ -244,6 +279,8 @@ def check(public, private):
         'failCounts': {k: len(v) for k, v in fails.items()},
         'noCategory (allowed, no facilities)': len(no_category),
         'pipelineLocations': sum(1 for c in public for l in c['locations'] if l.get('type') == 'pipeline'),
+        'fieldLocations': sum(1 for c in public for l in c['locations'] if l.get('type') == 'oil-gas-field'),
+        'registeredOfficeLocations': sum(1 for c in public for l in c['locations'] if l.get('type') == 'registered-office'),
     }
     return report, fails
 
@@ -254,9 +291,9 @@ def main():
     out = sys.argv[3] if len(sys.argv) > 3 else '.'
     now = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     day = now[:10]
-    terms, comps, rp, retired, pipes = load(sys.argv[1], sys.argv[2])
+    terms, comps, rp, retired, pipes, fields = load(sys.argv[1], sys.argv[2])
     PIPE_KEYS.update(pipe_keys(pipes))
-    public, private, skipped = build(terms, comps, rp, retired, now, pipes)
+    public, private, skipped = build(terms, comps, rp, retired, now, pipes, fields)
     report, fails = check(public, private)
     report['locationLinksSkipped (not owner/operator roles)'] = skipped
     report['exportedAt'] = now

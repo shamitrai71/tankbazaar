@@ -421,3 +421,17 @@ any app here that expects real traffic.
   stable facts (tier, approval) in custom claims instead.
 - **Decide the Firestore location before real data arrives.** It cannot be
   changed later.
+
+## 11. Never re-adding a removed or merged facility (added 25 Nov 2026)
+
+Deleting a facility used to keep only its id (`deleted` list), so a later research round could add the same site again under a new id. Three registers in the private working folder now stop that (the repo stays data-free; the registers live with the data):
+
+- **Tombstones** (`clean/tombstones.json`): every facility deleted or merged away, with its last name, alternative names, position, country, operator text, outcome ("merged into N" or "removed: reason") and the build. Rebuilt from the build snapshots and the merge/delete scripts after every delete or merge round.
+- **Rejected candidates** (`clean/rejected_candidates.json`): candidates research judged out of scope, closed or not found and that were never added (by source and source record id, e.g. OGIM record 7465537), so a later pass over the same source does not propose them again. Rows the user overrides are taken out.
+- **The current build** itself: the usual duplicate check by distance, name and operator.
+
+Every step that adds facilities runs the check before writing (`tombcheck.check`): a candidate is held, not added, when a tombstone is within 3 km, or within 25 km with a similar name, or has the same name in the same country, or when it is a rejected candidate (same source record, or within 1 km with a similar name). A candidate that is itself the merge target is not flagged. Held candidates go to the Low findings file for a decision. Research agents get both registers with the facility index so they can answer "already removed" before proposing an addition.
+
+A hit is not always a duplicate: a different terminal next to a removed one, or two records sharing a city-centre placeholder position, also trigger it. The check is meant to stop silent re-adds, not to decide.
+
+Firestore can still hold a facility the build has dropped if a seeder run was missed; the terminal seeder's "Check Firestore vs build" button lists those.

@@ -1,6 +1,6 @@
 # TankBazaar pending queue
 
-Last updated: 7 Nov 2026. This file holds plans and status only, no data (the repo is kept data-free).
+Last updated: 25 Nov 2026. This file holds plans and status only, no data (the repo is kept data-free).
 Order matters: section 1 must finish before the Big Merge (TankBazaar and TankWorldIndia into Tankonomics); sections 2 and 3 are built after it.
 
 ## 1. Before the Big Merge
@@ -18,6 +18,11 @@ Order matters: section 1 must finish before the Big Merge (TankBazaar and TankWo
 - Verification and missing-field rounds: companies, facilities, unlinked facilities.
 - Terminal `cap` check for the roughly 7,900 terminals with no readable m³ (source by source).
 - Existing-row corrections and held candidates (see the research notes).
+
+### 1.3 Data sources declaration (parked 25 Nov 2026, do later)
+- Credits panel (`creditsModal` in index.html): update OGIM to the full citation (authors, DOI 10.5281/zenodo.7466757, ESSD 2023 paper; v3.0 in use, v3.1 published 24 Nov 2026), and add credits for registers now relied on: Companies House (OGL v3.0), Brønnøysund (NLOD 2.0), ABN Lookup (CC BY 3.0 AU), GLEIF (CC0, courtesy), OpenCorporates (ODbL) if any public field comes from it, and OGIM source agencies used for terminals (HIFLD, EIA, ANP, Argentina Secretaría de Energía, Alberta AER/Petrinex).
+- Source clean-up: replace TankTerminals.com links in 8 private company source notes (from the 15 Oct facility research) with primary sources; replace Oil & Gas Journal (18), Grokipedia (9) and A Barrel Full wiki (9) in public source notes.
+- Full sources page as a repo doc (`docs/DATA_SOURCES.md`): one row per source family with what TankBazaar uses it for, licence, required credit wording and last-checked date. Sources only, no data, so the terminal dataset stays non-downloadable. Model: oilmap.xyz/data_lineage.html (OGIM Data_Catalog).
 
 ## 2. Post-merge build-out (under review)
 
