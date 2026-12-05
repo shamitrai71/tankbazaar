@@ -60,3 +60,18 @@ One map and one globe, driven by filters, instead of a map per tab. Deferred unt
 - VesselAPI key (ship tracking): rotate in Netlify before it lapses. It was last set 31 Oct 2026 and expires every 90 days (due about late Jan 2027).
 - Firestore rules: the hardened version (blocks self-approval) is written but not applied.
 - The terminal dataset must never be publicly downloadable; admins only until the app is validated.
+
+
+## Seeder: companies changes-only (parked 4 Dec 2026)
+- The terminals seeder writes/deletes only changes since the V600 baseline (clean/baseline.json). The companies seeder still rewrites all companies, pipelines, rigs, fields and basins on every run; switch it to changes-only the same way (user parked this for later).
+
+## OGIM enrichment queue (5 Dec 2026)
+Order agreed with the user: (1) OGIM pump and compressor stations attached to pipelines - DONE in V605 (153 stations on 82 pipelines; page changes in index.html), then (2) research the Medium items below before adding any of them.
+- Stations later: attach more as pipelines get traced routes; master map layer and Tankonomics export not done.
+- Medium floating units (23, no status in OGIM): e.g. Akpo, Oyo, Usan, Antan, Azurite, N'Kosso, Arthit, Jasmine; several Australian units (Griffin, Challis, Woollybutt, Stybarrow, Legendre, Skua) have probably left the field.
+- Position checks (11): TB floating facilities far from OGIM's point - Agbami 141 km, Erha 59 km, Baobab and Espoir ~40 km, TEN 29 km, Jotun 23 km, and others. Do not move without a source.
+- Medium platforms (435): mostly Mexico, Italy, Nigeria; no status in the source.
+- Medium fields (1,257): 10-50 km2, outside the US and Canada.
+- UK platforms added in V604 carry status "unknown": NSTA's ACTIVE flag proved stale for 4 of 4 UK floating units checked (Gryphon Alpha, Aoka Mizu, Bleo Holm/Ross, Liverpool Bay OSI all gone or decommissioning).
+- 104 US BSEE High platforms skipped in V604 because the data gives no complex/field name (e.g. "A-PRD"); add later only if a block-to-field name source is found.
+- Review file: TB_OGIM_Fields_Rigs_Floating_To_Add_2026-12-05.xlsx; data: tbwork rigs/ogim_review_V604.json.

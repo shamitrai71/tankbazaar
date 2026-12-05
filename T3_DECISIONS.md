@@ -513,3 +513,14 @@ companies have no category (no facilities) and are exported as allowed.
   linking worklist. Rigs carry no operator yet and are not exported until linked.
 - OGIM extracts (platforms, fields, basins, licence blocks, compressors, pump stations, flaring, pipelines)
   are applied only after this move.
+
+## 15. Pump and compressor stations on pipelines (5 Dec 2026, V605)
+- OGIM v3.0 pump and compressor stations are not a collection of their own: each pipeline record carries
+  them as `sta` = [{n, k: 'compressor'|'pump', op, st, ty, lat, lng, src}], so they load with the pipeline bundle.
+- A station is attached only when it lies within 2 km of a TB pipeline that has a traced (OGIM) route, the
+  commodity fits (compressor on gas lines, pump on liquid lines), and either its operator matches the
+  pipeline's operator or, with no operator in the source, it lies within 1 km. Gathering, distribution and
+  storage compressors, abandoned/removed/discontinued stations, and Nigerian flow stations are left out.
+- Pipelines with only sketched waypoints get no stations; more will attach as routes are traced.
+- The pipeline map draws them from zoom 4 (filled dot = compressor, hollow dot = pump, ringed in the
+  pipeline colour), with a sidebar toggle; the pipeline card lists them. Not exported to Tankonomics yet.

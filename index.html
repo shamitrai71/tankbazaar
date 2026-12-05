@@ -1293,6 +1293,13 @@ input[type="range"] {
 .tbm-pop .pt { font-size:14px; font-weight:600; }
 .tbm-pop .pf { font-size:11px; margin-bottom:6px; }
 @media (max-width: 720px) { .tbm-box { top:auto; bottom:14px; left:10px; width:calc(100% - 20px); max-height:45%; } }
+.tb-sta-key{display:inline-block;width:7px;height:7px;border-radius:50%;border:2px solid #FFC145;margin-right:5px;vertical-align:-1px;box-sizing:content-box;}
+.tb-sta-key-c{background:#f4f1e8;}
+.tb-sta-key-p{background:#10161b;}
+.tb-sta-popup .mapboxgl-popup-content{background:#10161b;color:#e8efe9;border:1px solid #26332c;border-radius:8px;}
+.tb-sta-popup .mapboxgl-popup-tip{border-top-color:#10161b;border-bottom-color:#10161b;}
+.tb-sta-popup .mapboxgl-popup-close-button{color:#e8efe9;}
+.tb-sta-popup a{color:#2fa37c;}
 </style>
 </head>
 <body>
@@ -1479,6 +1486,12 @@ input[type="range"] {
         <div class="filter-label">Min Capacity: <span id="filter-pipe-cap-val" style="color:var(--accent);">0 MMTPA</span></div>
         <input type="range" id="filter-pipe-cap" min="0" max="300" step="10" value="0" oninput="updatePipeCapRange(this)">
         <div class="range-labels"><span>0 MMTPA</span><span>300 MMTPA</span></div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">Stations on the line</div>
+        <div class="product-tags">
+          <span class="product-tag active" id="pipe-sta-toggle" onclick="togglePipeStations()" title="Pump and compressor stations from OGIM v3.0, shown from zoom level 4"><span class="tb-sta-key tb-sta-key-c"></span>Compressor <span class="tb-sta-key tb-sta-key-p" style="margin-left:6px;"></span>Pump stations</span>
+        </div>
       </div>
     </div>
 
@@ -1696,6 +1709,7 @@ input[type="range"] {
           <div class="popup-products-label">Route</div>
           <div style="font-size:12px; color:var(--text-dim); line-height:1.5; margin-top:4px;" id="pp-route"></div>
         </div>
+        <div class="popup-products" id="pp-stations" style="display:none;"></div>
         <div class="popup-owner" id="pp-notes" style="display:block; margin-top:10px;"></div>
       </div>
     </div>
@@ -2491,6 +2505,7 @@ const PipeStore = {
       this.byCompany = new Map();
       d.forEach((p, i) => (p.ci || []).forEach(id => { if (!this.byCompany.has(id)) this.byCompany.set(id, []); this.byCompany.get(id).push(i); }));
       try { if (pipeMap && pipeMap.getSource && pipeMap.getSource('pipelines')) pipeMap.getSource('pipelines').setData(pipeToGeoJSON(PIPE_DATA)); } catch (e) {}
+      try { if (pipeMap && pipeMap.getSource && pipeMap.getSource('pipe-stations')) pipeMap.getSource('pipe-stations').setData(pipeStationsGeoJSON(PIPE_DATA)); } catch (e) {}
       try { if (masterMap && masterLoaded && masterMap.getSource('pipelines')) { masterMap.getSource('pipelines').setData(pipeToGeoJSON(PIPE_DATA)); if (typeof tbMasterUpdateCounts === 'function') tbMasterUpdateCounts(); } } catch (e) {}
       try { if (document.getElementById('pipeStatCount')) { updatePipeStats(); renderPipelineList(); } } catch (e) {}
       console.log('[TANK BAZAAR] ' + d.length + ' pipelines from the data bundle');
@@ -9384,6 +9399,47 @@ function pipeToGeoJSON(data) {
   };
 }
 
+// V605: pump and compressor stations (OGIM v3.0) ride on each pipeline record as p.sta = [{n, k:'compressor'|'pump', op, st, ty, lat, lng, src}].
+// They carry the pipeline's cat/status/capacity so the pipeline filters apply to them unchanged.
+let pipeStationsOn = (function () { try { return localStorage.getItem('tb_pipe_stations') !== '0'; } catch (e) { return true; } })();
+let pipeStaPopup = null;
+function pipeStationsGeoJSON(data) {
+  const features = [];
+  (data || []).forEach(function (p, i) {
+    (p.sta || []).forEach(function (s, j) {
+      if (!isFinite(s.lat) || !isFinite(s.lng)) return;
+      features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [s.lng, s.lat] },
+        properties: { idx: i, sj: j, k: s.k === 'compressor' ? 'c' : 'p', color: PIPE_COLORS[p.cat] || PIPE_COLORS.other, cat: p.cat, status: p.st, capacity: p.mt || 8 } });
+    });
+  });
+  return { type: 'FeatureCollection', features: features };
+}
+function togglePipeStations() {
+  pipeStationsOn = !pipeStationsOn;
+  try { localStorage.setItem('tb_pipe_stations', pipeStationsOn ? '1' : '0'); } catch (e) {}
+  const t = document.getElementById('pipe-sta-toggle'); if (t) t.classList.toggle('active', pipeStationsOn);
+  ['pipe-sta', 'pipe-sta-hit'].forEach(function (id) { if (pipeMap && pipeMap.getLayer(id)) pipeMap.setLayoutProperty(id, 'visibility', pipeStationsOn ? 'visible' : 'none'); });
+  if (!pipeStationsOn && pipeStaPopup) { pipeStaPopup.remove(); pipeStaPopup = null; }
+}
+function tbStationHtml(p, idx, s) {
+  const e = tbEsc, kind = s.k === 'compressor' ? 'Compressor station' : 'Pump station';
+  return '<div style="font-size:12px;line-height:1.5;max-width:240px;">'
+    + '<div style="font-weight:600;">' + e(s.n) + '</div>'
+    + '<div style="opacity:.75;">' + e(kind + (s.ty && s.ty.toLowerCase() !== kind.toLowerCase() ? ' · ' + s.ty : '')) + '</div>'
+    + (s.op ? '<div>Operator: ' + e(s.op) + '</div>' : '')
+    + '<div>Status: ' + e(s.st || 'not given in the source') + '</div>'
+    + '<div>On: <a href="javascript:void(0)" onclick="openPipePopup(' + idx + ', null)">' + e(p.n) + '</a></div>'
+    + '<div style="font-size:10px;opacity:.7;margin-top:4px;">Source: ' + e(s.src || 'OGIM v3.0') + '</div></div>';
+}
+function showPipeStation(idx, j, fly) {
+  const p = PIPE_DATA && PIPE_DATA[idx], s = p && p.sta && p.sta[j];
+  if (!s || !pipeMap) return;
+  if (!pipeStationsOn) togglePipeStations();
+  if (fly) pipeMap.flyTo({ center: [s.lng, s.lat], zoom: Math.max(pipeMap.getZoom(), 9), duration: 700 });
+  if (pipeStaPopup) pipeStaPopup.remove();
+  pipeStaPopup = new mapboxgl.Popup({ closeButton: true, maxWidth: '260px', className: 'tb-sta-popup' }).setLngLat([s.lng, s.lat]).setHTML(tbStationHtml(p, idx, s)).addTo(pipeMap);
+}
+
 function initPipeMapOnce() {
   if (pipeMap) { pipeMap.resize(); return; }
   if (!PIPE_DATA) PIPE_DATA = PIPE_DATA_RAW;
@@ -9501,8 +9557,36 @@ function buildPipeLayers() {
       }
     });
 
+    // V605: pump and compressor stations, drawn from zoom 4 over the lines.
+    // Compressor = filled dot, pump = hollow dot, ringed in the pipeline's colour.
+    pipeMap.addSource('pipe-stations', { type: 'geojson', data: pipeStationsGeoJSON(PIPE_DATA) });
+    pipeMap.addLayer({
+      id: 'pipe-sta', type: 'circle', source: 'pipe-stations', minzoom: 4,
+      layout: { visibility: pipeStationsOn ? 'visible' : 'none' },
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 2.5, 8, 4.5, 12, 6.5],
+        'circle-color': ['match', ['get', 'k'], 'c', '#f4f1e8', '#10161b'],
+        'circle-stroke-color': ['get', 'color'],
+        'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 4, 1.2, 10, 2.2]
+      }
+    });
+    pipeMap.addLayer({
+      id: 'pipe-sta-hit', type: 'circle', source: 'pipe-stations', minzoom: 4,
+      layout: { visibility: pipeStationsOn ? 'visible' : 'none' },
+      paint: { 'circle-radius': 11, 'circle-color': '#000', 'circle-opacity': 0 }
+    });
+    pipeMap.on('click', 'pipe-sta-hit', (e) => {
+      const f = e.features && e.features[0]; if (!f) return;
+      showPipeStation(f.properties.idx, f.properties.sj, false);
+    });
+    pipeMap.on('mousemove', 'pipe-sta-hit', () => { pipeMap.getCanvas().style.cursor = 'pointer'; });
+    pipeMap.on('mouseleave', 'pipe-sta-hit', () => { pipeMap.getCanvas().style.cursor = ''; });
+
     // Interactions bind to the wide hit layer rather than the thin visible one.
+    // A click on a station opens only the station popup, not the pipeline card underneath.
+    function tbOnStation(e) { try { return pipeStationsOn && pipeMap.getLayer('pipe-sta-hit') && pipeMap.queryRenderedFeatures(e.point, { layers: ['pipe-sta-hit'] }).length > 0; } catch (x) { return false; } }
     pipeMap.on('click', 'pipe-hit', (e) => {
+      if (tbOnStation(e)) return;
       if (e.features && e.features[0]) openPipePopup(e.features[0].properties.idx, e.lngLat);
     });
     pipeMap.on('mousemove', 'pipe-hit', (e) => {
@@ -9670,6 +9754,7 @@ function updatePipeFilter() {
   // pipeline would still be clickable and could open a popup for a line the user
   // cannot see. Clear any stale hover highlight for the same reason.
   if (pipeMap.getLayer('pipe-hit')) pipeMap.setFilter('pipe-hit', filter);
+  ['pipe-sta', 'pipe-sta-hit'].forEach(function (id) { if (pipeMap.getLayer(id)) pipeMap.setFilter(id, filter); });
   if (pipeMap.getLayer('pipe-hover')) pipeMap.setFilter('pipe-hover', ['==', ['get', 'idx'], -1]);
   // pipe-flow additionally requires status==='operational' (a moving dash implies
   // live flow), so combine the user's filter with that fixed condition rather than
@@ -9742,6 +9827,18 @@ function openPipePopup(idx, lngLat) {
   document.getElementById('pp-status').textContent = p.sr || p.st;
   document.getElementById('pp-status').style.color = PIPE_DEV_STATUSES.indexOf(p.st) >= 0 ? PIPE_DEV_COLOR : '';
   document.getElementById('pp-route').textContent = (p.o || '') + (p.d ? ' → ' + p.d : '');
+  { const box = document.getElementById('pp-stations'), sta = p.sta || [];
+    if (box) {
+      box.style.display = sta.length ? 'block' : 'none';
+      const nc = sta.filter(function (s) { return s.k === 'compressor'; }).length, np = sta.length - nc;
+      const head = [nc ? nc + ' compressor' : '', np ? np + ' pump' : ''].filter(Boolean).join(', ') + ' station' + (sta.length > 1 ? 's' : '');
+      const ring = PIPE_COLORS[p.cat] || PIPE_COLORS.other;
+      box.innerHTML = sta.length ? '<div class="popup-products-label">Stations on this line (' + head + ')</div>'
+        + '<div style="font-size:12px;line-height:1.6;margin-top:4px;max-height:132px;overflow:auto;">'
+        + sta.map(function (s, j) { return '<div><span class="tb-sta-key ' + (s.k === 'compressor' ? 'tb-sta-key-c' : 'tb-sta-key-p') + '" style="border-color:' + ring + ';"></span><a href="javascript:void(0)" onclick="showPipeStation(' + idx + ',' + j + ',true)">' + tbEsc(s.n) + '</a>' + (s.st ? ' <span style="opacity:.7;font-size:10px;">' + tbEsc(s.st) + '</span>' : '') + '</div>'; }).join('')
+        + '</div><div style="font-size:10px;opacity:.7;margin-top:3px;">Stations from OGIM v3.0 (EDF/MethaneSAT, CC BY 4.0) that sit on this route.</div>' : '';
+    }
+  }
   document.getElementById('pp-notes').innerHTML = tbNotesHtml(p, { prefix: p.rev ? '↔ This pipeline has run in reverse or both ways; the arrow shows its designed or main direction.' : '', admin: 'p' + idx });
   document.getElementById('pipe-popup').style.display = 'block';
   try { tbSetHash('#/pipeline/' + tbPipeKeys()[idx], 'replace'); } catch (e) {}
