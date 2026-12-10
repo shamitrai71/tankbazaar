@@ -228,6 +228,16 @@ body:not(.tb-member) .status-bar { display: none !important; }
 #tbAuthPanel .tbs-count span { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); }
 #tbAuthPanel .tbs-note { font-size: 11px; color: var(--text-muted); line-height: 1.5; text-align: center; margin-bottom: 14px; }
 #tbAuthPanel [hidden] { display: none !important; }
+#tbGlobeStats { margin: -4px 0 18px; }
+#tbGlobeStats .tgs-head { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); margin: 12px 0 6px; }
+#tbGlobeStats .tgs-lead { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+#tbGlobeStats .tgs-lead b { color: var(--text); }
+#tbGlobeStats .tgs-row { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 3px 0; border-bottom: 1px solid var(--border); }
+#tbGlobeStats .tgs-row:last-child { border-bottom: 0; }
+#tbGlobeStats .tgs-row i { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+#tbGlobeStats .tgs-row span { flex: 1; color: var(--text-muted); }
+#tbGlobeStats .tgs-row b { font-variant-numeric: tabular-nums; }
+#tbGlobeStats .tgs-row.off { opacity: .45; }
 #tbAuthPanel .sso-btn, #tbAuthPanel .login-submit { width: 100%; }
 
 /* ── SIDEBAR ── */
@@ -1091,27 +1101,6 @@ input[type="range"] {
 .cat-chip.active { color: var(--text); border-color: rgba(255,255,255,0.25); }
 .cat-chip.active i { opacity: 1; box-shadow: 0 0 4px currentColor; }
 .globe-seg-btn.active i { box-shadow: 0 0 0 1.5px rgba(6,17,13,0.3); }
-.globe-legend {
-  position: absolute; z-index: 18; left: 14px; bottom: 14px;
-  max-width: min(280px, 78vw);
-  background: rgba(16,24,20,0.82); border: 1px solid var(--border);
-  border-radius: 14px; backdrop-filter: blur(6px); overflow: hidden;
-  color: var(--text); font-family: var(--font-mono);
-}
-.globe-legend-btn {
-  width: 100%; text-align: left; background: none; border: 0; color: inherit;
-  cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px 13px;
-}
-.globe-legend-dot { position: relative; flex: 0 0 auto; width: 10px; height: 10px; }
-.globe-legend-dot::before { content:''; position: absolute; inset: 0; border-radius: 50%; background: var(--accent3); }
-.globe-legend-dot::after { content:''; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid rgba(111,217,143,0.5); }
-.globe-legend-label-sm { font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted); }
-.globe-legend-label-lg { font-size: 13px; font-weight: 600; }
-.globe-legend-list {
-  padding: 2px 13px 12px; columns: 2; column-gap: 14px; font-size: 11.5px;
-  color: var(--text-muted); max-height: 34vh; overflow: auto;
-}
-.globe-legend-list div { break-inside: avoid; padding: 2px 0; display: flex; align-items: center; gap: 6px; }
 .globe-tip {
   position: fixed; z-index: 25; pointer-events: none;
   background: rgba(16,24,20,0.94); border: 1px solid var(--border);
@@ -1553,17 +1542,6 @@ input[type="range"] {
           </button>
         </div>
         <div class="cat-chip-row" id="globeCategoryChips"></div>
-      </div>
-      <div class="globe-legend" id="globeLegend" style="display:none;">
-        <button class="globe-legend-btn" onclick="toggleGlobeLegend()">
-          <span class="globe-legend-dot"></span>
-          <span style="display:flex;flex-direction:column;line-height:1.25;min-width:0;">
-            <span class="globe-legend-label-sm">Terminal network</span>
-            <span class="globe-legend-label-lg"><span id="globeHub">Mumbai</span> · <b style="color:var(--accent);" id="globeDestCount">0</b> <span id="globeDestLabel">facilities</span></span>
-          </span>
-          <span style="margin-left:auto;padding-left:6px;opacity:.6;font-size:11px;" id="globeLegendCaret">▾</span>
-        </button>
-        <div class="globe-legend-list" id="globeLegendList" style="display:none;"></div>
       </div>
       <div class="globe-tip" id="globeTip"></div>
     </div>
@@ -4378,10 +4356,15 @@ function renderTerminalList(list) {
   const pf = document.getElementById('pillFacilities');
   const pc = document.getElementById('pillCountries');
   const ss = document.getElementById('statusScope');
-  if (pf) pf.textContent = list.length.toLocaleString();
   try { tbUpdateCounts(); } catch (e) { /* panel not mounted yet */ }
-  if (pc) pc.textContent = new Set(list.map(t => t.country)).size;
-  if (ss) ss.textContent = `${list.length} facilities · ${new Set(list.map(t => t.country)).size} countries`;
+  if (tbIsMember()) {
+    // Same rule as the map and the globe: hidden category chips are not counted.
+    const shown = list.filter(t => categoryVisible[facilityCategory(t)] !== false);
+    const nC = new Set(shown.map(t => t.country).filter(Boolean)).size;
+    if (pf) pf.textContent = shown.length.toLocaleString();
+    if (pc) pc.textContent = nC.toLocaleString();
+    if (ss) ss.textContent = `${shown.length.toLocaleString()} facilities · ${nC} countries`;
+  }
   // The sidebar list starts empty (0) and only lists terminals once a filter is set.
   if (!terminalFiltersActive()) {
     document.getElementById('term-count').textContent = '(0)';
@@ -5005,7 +4988,7 @@ function closeDrawer() {
 // Ported from the ASTSPARES CategoryGlobe, retinted for TANK BAZAAR.
 // Hub = Mumbai; destinations = terminal locations. Tap a marker → details.
 // ═══════════════════════════════════════════════════════════════
-let globeBuilt = false, globeCleanup = null, globeLegendOpen = false;
+let globeBuilt = false, globeCleanup = null;
 function tbGlobeActive() { const p = document.getElementById('globe-panel'); return !!(p && p.classList.contains('active')); }
 // Shared handle so outside code (sidebar clicks) can drive the globe:
 // fly to a location, drop a pulsing beacon, etc.
@@ -5052,10 +5035,6 @@ function setMapType(type) {
   }
 }
 
-function toggleGlobeLegend() {
-  globeLegendOpen = !globeLegendOpen;  document.getElementById('globeLegendList').style.display = globeLegendOpen ? 'block' : 'none';
-  document.getElementById('globeLegendCaret').textContent = globeLegendOpen ? '▴' : '▾';
-}
 
 function globeDestinations() {
   // Respect the globe's own type segment; other filters (region/capacity/products)
@@ -5083,17 +5062,7 @@ function initGlobe() {
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dests = globeDestinations();
 
-  const legend = document.getElementById('globeLegend');
-  legend.style.display = dests.length ? 'block' : 'none';
-  document.getElementById('globeHub').textContent = 'Global';
-  document.getElementById('globeDestCount').textContent = dests.length;
-  const typeWord = globeTypeFilter === 'all' ? 'facilities' : (TERMINAL_TYPES[globeTypeFilter].short.toLowerCase());
-  const dcLabel = document.getElementById('globeDestLabel');
-  if (dcLabel) dcLabel.textContent = typeWord;
-  const sorted = [...dests].sort((a,b)=>a.name.localeCompare(b.name));
-  document.getElementById('globeLegendList').innerHTML = sorted.map(d=>`
-    <div><i style="width:6px;height:6px;border-radius:50%;background:${d.terminal ? getTypeColor(d.terminal) : TERMINAL_TYPES[d.type].color};flex:0 0 auto;"></i>${d.name}</div>
-  `).join('');
+  tbGlobeStats(dests); // sidebar statistics + header counts, from the same list the globe draws
 
   const llToVec = (lat, lon, r) => {
     const phi = (90-lat)*Math.PI/180, theta = (lon+180)*Math.PI/180;
@@ -5317,7 +5286,7 @@ function initGlobe() {
     if (w < 768) {
       const ov = document.querySelector('.globe-overlay-top');
       const topEdge = ov ? ov.offsetTop + ov.offsetHeight + 8 : 0;
-      const botEdge = Math.max(topEdge + 100, h - 96);          // leave room for the Terminal network legend
+      const botEdge = Math.max(topEdge + 100, h - 24);
       shiftPx = Math.max(0, Math.round((topEdge + botEdge) / 2 - h / 2));
     }
     if (shiftPx) camera.setViewOffset(w, h, 0, -shiftPx, w, h); else camera.clearViewOffset();
@@ -7509,6 +7478,7 @@ function tbMountAuthPanel() {
   host.innerHTML = '<div id="tbAuthPanel">' +
     '<div class="tbs-counts"><div class="tbs-count"><b id="tbsFac">—</b><span>Facilities</span></div>' +
     '<div class="tbs-count"><b id="tbsCo">—</b><span>Companies</span></div></div>' +
+    '<div id="tbGlobeStats"></div>' +
     '<div id="tbsForm"></div><div id="tbsPending" hidden></div>' +
     '<div id="tbsMember" hidden><div class="tbs-note" id="tbsWelcome"></div></div></div>';
   const mv = (srcSel, dstId) => { const src = document.querySelector(srcSel), dst = document.getElementById(dstId); if (src && dst) while (src.firstChild) dst.appendChild(src.firstChild); };
@@ -7572,8 +7542,9 @@ async function tbRepublishGlobe() {
   try {
     const co = CompanyStore.list ? CompanyStore.list.length : ((_tbPublicStats && _tbPublicStats.companies) || 0);
     const sp = await tbPublishShowpiece();
-    await FS_REST.setMerge('public', 'stats', { facilities: terminals.length, companies: co, chunks: sp.chunks, shown: sp.shown, updated: new Date() });
-    _tbPublicStats = { facilities: terminals.length, companies: co, chunks: sp.chunks };
+    const nC = new Set(terminals.map(t => t.country).filter(Boolean)).size;
+    await FS_REST.setMerge('public', 'stats', { facilities: terminals.length, companies: co, countries: nC, chunks: sp.chunks, shown: sp.shown, updated: new Date() });
+    _tbPublicStats = { facilities: terminals.length, companies: co, countries: nC, chunks: sp.chunks };
     tbUpdateCounts();
     toast('Globe republished: ' + sp.shown.toLocaleString() + ' facilities in ' + sp.chunks + ' parts.');
   } catch (e) { toast('Republish failed: ' + (e && e.message ? e.message : e), 'error'); }
@@ -7586,6 +7557,45 @@ async function tbPublishShowpiece() {
   for (let i = 0; i < n; i++) await FS_REST.setMerge('public', 'globe-' + i, { d: JSON.stringify(recs.slice(i * 1500, (i + 1) * 1500)) });
   return { chunks: n, shown: recs.length };
 }
+// Globe statistics (sidebar) and the header Facilities/Countries pills, both from the list the globe draws,
+// so every number on the Globe page agrees. No database reads: visitors' figures come from public/stats, loaded once.
+function tbGlobeStats(dests) {
+  dests = dests || [];
+  const member = tbIsMember();
+  const ts = dests.map(d => d.terminal || d);
+  const total = member ? terminals.length : ((_tbPublicStats && +_tbPublicStats.facilities) || ts.length);
+  const nC = member ? new Set(ts.map(t => t.country).filter(Boolean)).size : ((_tbPublicStats && +_tbPublicStats.countries) || 0);
+  const pf = document.getElementById('pillFacilities'), pc = document.getElementById('pillCountries'), ss = document.getElementById('statusScope');
+  if (pf) pf.textContent = ts.length.toLocaleString();
+  if (pc) pc.textContent = nC ? nC.toLocaleString() : '—';
+  if (ss) ss.textContent = ts.length.toLocaleString() + ' facilities' + (nC ? ' · ' + nC + ' countries' : '');
+  const el = document.getElementById('tbGlobeStats');
+  if (!el) return;
+  if (!ts.length) { el.innerHTML = ''; return; }
+  const count = f => { const m = {}; ts.forEach(t => { const k = f(t); if (k) m[k] = (m[k] || 0) + 1; }); return m; };
+  const row = (color, label, n, off) => '<div class="tgs-row' + (off ? ' off' : '') + '"><i style="background:' + color + ';"></i><span>' + label + '</span><b>' +
+    (off ? 'hidden' : (n || 0).toLocaleString()) + '</b></div>';
+  const byType = count(t => terminalType(t)), byCat = count(t => facilityCategory(t));
+  let h = '<div class="tgs-head">On the globe</div><div class="tgs-lead">Showing <b>' + ts.length.toLocaleString() + '</b>' +
+    (total && total !== ts.length ? ' of <b>' + total.toLocaleString() + '</b>' : '') + ' facilities' + (nC ? ' in <b>' + nC.toLocaleString() + '</b> countries' : '') + '.</div>';
+  h += '<div class="tgs-head">Location</div>' + ['port', 'inland', 'floating'].map(k => row(TERMINAL_TYPES[k].color, TERMINAL_TYPES[k].short, byType[k],
+    globeTypeFilter !== 'all' && globeTypeFilter !== k)).join('');
+  h += '<div class="tgs-head">Facility type</div>' + Object.keys(FACILITY_CATEGORIES).map(k => row(FACILITY_CATEGORIES[k].color, FACILITY_CATEGORIES[k].label, byCat[k],
+    categoryVisible[k] === false)).join('');
+  if (member) {
+    const byVc = count(t => t.segment);
+    h += '<div class="tgs-head">Value chain</div>' + ['Upstream', 'Midstream', 'Downstream'].map(k => row(TB_VC_COLORS[k] || 'var(--text-dim)', k, byVc[k],
+      tbVcOn[k] === false)).join('');
+    let nCo = 0;
+    if (typeof CompanyStore !== 'undefined' && CompanyStore.list) {
+      const seen = new Set();
+      ts.forEach(t => (CompanyStore.byTerminal.get(String(t.id)) || []).forEach(c => seen.add(c)));
+      nCo = seen.size;
+    }
+    if (nCo) h += '<div class="tgs-lead" style="margin-top:10px;">Owned or operated by <b>' + nCo.toLocaleString() + '</b> companies.</div>';
+  }
+  el.innerHTML = h;
+}
 function tbUpdateCounts() {
   let fac = null, co = null;
   if (tbIsMember()) {
@@ -7594,10 +7604,11 @@ function tbUpdateCounts() {
     // The super admin's browser keeps the public figures and the Globe showpiece dataset current (visitors read them).
     try {
       if (fac && co && currentUser && isSuperAdmin(currentUser.email) && firebaseReady && !window._tbStatsWriting &&
-          (!_tbPublicStats || _tbPublicStats.facilities !== fac || _tbPublicStats.companies !== co || !_tbPublicStats.chunks)) {
+          (!_tbPublicStats || _tbPublicStats.facilities !== fac || _tbPublicStats.companies !== co || !_tbPublicStats.chunks || !_tbPublicStats.countries)) {
         window._tbStatsWriting = true;
-        tbPublishShowpiece().then(sp => FS_REST.setMerge('public', 'stats', { facilities: fac, companies: co, chunks: sp.chunks, shown: sp.shown, updated: new Date() })
-            .then(() => { _tbPublicStats = { facilities: fac, companies: co, chunks: sp.chunks }; }))
+        const nC = new Set(terminals.map(t => t.country).filter(Boolean)).size;
+        tbPublishShowpiece().then(sp => FS_REST.setMerge('public', 'stats', { facilities: fac, companies: co, countries: nC, chunks: sp.chunks, shown: sp.shown, updated: new Date() })
+            .then(() => { _tbPublicStats = { facilities: fac, companies: co, countries: nC, chunks: sp.chunks }; }))
           .catch(e => console.warn('public stats/globe not written (rules?):', e && e.message))
           .finally(() => { window._tbStatsWriting = false; });
       }
