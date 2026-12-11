@@ -2,7 +2,8 @@
   # Only the files the site needs are published. Everything else in the repo
   # (seeders with the full terminal data, Docs/ registers, scripts, notes) stays
   # out of the deployed site. Add a file here only if index.html loads it.
-  command = "rm -rf dist && mkdir dist && cp index.html logo.png world.jpg dist/"
+  # data/refinery-throughput.json: public PPAC refinery statistics for the Refining page.
+  command = "rm -rf dist && mkdir -p dist/data && cp index.html logo.png world.jpg dist/ && cp data/refinery-throughput.json dist/data/"
   publish = "dist"
   functions = "netlify/functions"
   [build.environment]
