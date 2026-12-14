@@ -2081,8 +2081,8 @@ const DataService = {
           name: d.name, country: d.country || '', city: d.city || '',
           lat: +d.lat, lng: +d.lng,
           cap: +d.cap || +d.capacity_kbd || 1000,
-          tanks: +d.tanks || 0, berths: +d.berths || 0,
-          occ: d.occ || d.occupancy || '—',
+          tanks: d.tanks != null ? +d.tanks : null, berths: d.berths != null ? +d.berths : null,
+          occ: d.occ || d.occupancy || '',
           products: d.products || [], op: d.op || d.operator || '—',
           size: (+d.cap > 8000) ? 'xl' : (+d.cap > 4000) ? 'lg' : 'md',
         }));
@@ -3473,9 +3473,9 @@ function renderPopup(t) {
     else { posEl.textContent = ''; posEl.style.display = 'none'; }
   }
   document.getElementById('p-cap').textContent = `${(t.cap/1000).toFixed(1)} million bbl`;
-  document.getElementById('p-tanks').textContent = t.tanks;
-  document.getElementById('p-berths').textContent = t.berths;
-  document.getElementById('p-occ').textContent = t.occ;
+  document.getElementById('p-tanks').textContent = t.tanks != null && t.tanks !== '' ? t.tanks : '—';
+  document.getElementById('p-berths').textContent = t.berths != null && t.berths !== '' ? t.berths : '—';
+  document.getElementById('p-occ').textContent = t.occ || '—';
   const pp = document.getElementById('p-products');
   pp.innerHTML = t.products.map(p => `<span class="popup-product">${p}</span>`).join('');
 
@@ -4353,7 +4353,7 @@ function renderTerminalList(list) {
         <span>📍 ${t.city}</span>
         <span>${t.country}</span>
       </div>
-      <div class="ti-cap">${(t.cap/1000).toFixed(1)} million bbl · ${t.tanks} tanks <span class="ti-type" style="color:${getTypeColor(t)};">● ${TERMINAL_TYPES[terminalType(t)].short}</span></div>
+      <div class="ti-cap">${(t.cap/1000).toFixed(1)} million bbl${t.tanks ? ' · ' + t.tanks + ' tanks' : ''} <span class="ti-type" style="color:${getTypeColor(t)};">● ${TERMINAL_TYPES[terminalType(t)].short}</span></div>
     </div>
   `).join('');
 }
@@ -9026,8 +9026,8 @@ function renderTerminalDataTable() {
       <td>${t.country}</td>
       <td><span style="color:${getTypeColor(t)};font-size:9px;white-space:nowrap;">● ${TERMINAL_TYPES[terminalType(t)].short}</span></td>
       <td class="cell-accent">${(t.cap/1000).toFixed(1)}M</td>
-      <td>${t.tanks}</td>
-      <td>${t.berths}</td>
+      <td>${t.tanks ?? '—'}</td>
+      <td>${t.berths ?? '—'}</td>
       <td>${t.op || tbOwnerOf(t)}</td>
       <td style="font-size:9px;color:var(--text-muted);">${t.products.join(', ')}</td>
       <td>
@@ -9083,10 +9083,10 @@ async function addTerminalFromForm() {
   const country = document.getElementById('nt-country').value.trim();
   const lat = parseFloat(document.getElementById('nt-lat').value);
   const lng = parseFloat(document.getElementById('nt-lng').value);
-  const cap = parseInt(document.getElementById('nt-cap').value) || 1000;
-  const tanksN = parseInt(document.getElementById('nt-tanks').value) || 20;
-  const berths = parseInt(document.getElementById('nt-berths').value) || 3;
-  const occ = document.getElementById('nt-occ').value || '75%';
+  const cap = parseInt(document.getElementById('nt-cap').value) || 0;
+  const tanksN = parseInt(document.getElementById('nt-tanks').value) || null;
+  const berths = parseInt(document.getElementById('nt-berths').value) || null;
+  const occ = document.getElementById('nt-occ').value || '';
   const prods = document.getElementById('nt-products').value.split(',').map(s=>s.trim()).filter(Boolean);
   const type = document.getElementById('nt-type') ? document.getElementById('nt-type').value : 'port';
   const access = document.getElementById('nt-access') ? (document.getElementById('nt-access').value || null) : null;
