@@ -105,7 +105,7 @@ function loadScript(src, cb, fallbackSrc) {
   --font-mono: 'Inter', system-ui, sans-serif;
   --font-serif: 'Inter', system-ui, sans-serif;
   --font-code: ui-monospace, 'SF Mono', Consolas, monospace;
-  --sidebar-w: 260px;
+  --sidebar-w: 280px;
   --header-h: 58px;
 }
 
@@ -1457,9 +1457,9 @@ input[type="range"] {
         </select>
       </div>
       <div class="filter-group">
-        <div class="filter-label">Min Capacity: <span id="filter-cap-val" style="color:var(--accent);">0 kbd</span></div>
+        <div class="filter-label">Min capacity: <span id="filter-cap-val" style="color:var(--accent);">0 thousand bbl</span></div>
         <input type="range" id="filter-cap" min="0" max="15000" step="500" value="0" oninput="updateRange(this)">
-        <div class="range-labels"><span>0 kbd</span><span>15,000 kbd</span></div>
+        <div class="range-labels"><span>0</span><span>15,000 thousand bbl</span></div>
       </div>
       <div class="filter-group">
         <div class="filter-label">Products</div>
@@ -1806,7 +1806,7 @@ input[type="range"] {
          inside #map-panel, that panel's display:none on other views would hide
          it even though it's position:fixed. -->
     <div class="terminal-popup" id="terminal-popup">
-      <button class="popup-close" onclick="closePopup()">×</button>
+      <button class="popup-close" onclick="closePopup()" aria-label="Close">×</button>
       <div class="popup-header">
         <div class="popup-name" id="p-name"></div>
         <div class="popup-location" id="p-loc"></div>
@@ -3421,6 +3421,8 @@ window.addEventListener('popstate', (ev) => {
     // Forward/back landed on a terminal state (e.g. user pressed Forward
     // after Back, or opened a deep link) — (re)open that terminal's popup.
     const t = findTerminalById(ev.state.tbTerminalId);
+    const fsOpen = document.getElementById('factSheetModal');
+    if (fsOpen && !fsOpen.classList.contains('hidden')) hideFactSheetOnly();
     if (t) renderPopup(t);
     return;
   }
@@ -3470,7 +3472,7 @@ function renderPopup(t) {
     else if (pa === 'grid') { posEl.textContent = '\u25CC Approximate location \u2014 accurate to roughly 1\u201310 km; exact site not yet verified'; posEl.style.display = 'block'; }
     else { posEl.textContent = ''; posEl.style.display = 'none'; }
   }
-  document.getElementById('p-cap').textContent = `${(t.cap/1000).toFixed(1)}M kbd`;
+  document.getElementById('p-cap').textContent = `${(t.cap/1000).toFixed(1)} million bbl`;
   document.getElementById('p-tanks').textContent = t.tanks;
   document.getElementById('p-berths').textContent = t.berths;
   document.getElementById('p-occ').textContent = t.occ;
@@ -4185,7 +4187,7 @@ function viewFull() {
   const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
   set('fs-name', t.name);
   document.getElementById('fs-loc').innerHTML = `${t.city}, ${t.country} · <span style="color:${ty.color};">● ${ty.short}</span> · ${t.op ? 'operated by ' + t.op : (tbOwnerOf(t) ? 'owned by ' + tbOwnerOf(t) : '')}`;
-  set('fs-cap', `${(t.cap/1000).toFixed(1)}M kbd`);
+  set('fs-cap', `${(t.cap/1000).toFixed(1)} million bbl`);
   set('fs-occ', t.occ || '—');
   set('fs-tanks', t.tanks != null ? t.tanks : '—');
   set('fs-berths', t.berths != null ? t.berths : '—');
@@ -4222,7 +4224,10 @@ function viewFull() {
   const nw = document.getElementById('fs-lng-wrap'), nh = tbLngHtml(t);
   if (nw) { nw.style.display = nh ? '' : 'none'; document.getElementById('fs-lng').innerHTML = nh; }
 
-  document.getElementById('factSheetModal').classList.remove('hidden');
+  const fsm = document.getElementById('factSheetModal');
+  if (fsm.classList.contains('hidden')) window._tbFsReturn = document.activeElement;
+  fsm.classList.remove('hidden');
+  setTimeout(function () { const x = fsm.querySelector('.modal-close-x'); if (x) x.focus({ preventScroll: true }); }, 30);
 }
 
 // Facts published on the operator's own website (V404, Vopak research round): siteStatus, storageCapacity, tankInfo,
@@ -4269,6 +4274,8 @@ function closeFactSheet() {
 
 function hideFactSheetOnly() {
   document.getElementById('factSheetModal').classList.add('hidden');
+  const r = window._tbFsReturn; window._tbFsReturn = null;
+  if (r && document.contains(r) && typeof r.focus === 'function') { try { r.focus({ preventScroll: true }); } catch (e) {} }
 }
 
 // From the fact sheet, jump to the map centered on this terminal with its popup.
@@ -4346,7 +4353,7 @@ function renderTerminalList(list) {
         <span>📍 ${t.city}</span>
         <span>${t.country}</span>
       </div>
-      <div class="ti-cap">${(t.cap/1000).toFixed(1)}M kbd · ${t.tanks} tanks <span class="ti-type" style="color:${getTypeColor(t)};">● ${TERMINAL_TYPES[terminalType(t)].short}</span></div>
+      <div class="ti-cap">${(t.cap/1000).toFixed(1)} million bbl · ${t.tanks} tanks <span class="ti-type" style="color:${getTypeColor(t)};">● ${TERMINAL_TYPES[terminalType(t)].short}</span></div>
     </div>
   `).join('');
 }
@@ -4477,7 +4484,7 @@ function toggleTag(el) { el.classList.toggle('active'); filterTerminals(); }
 function updateRange(input) {
   const v = parseInt(input.value) || 0;
   const lbl = document.getElementById('filter-cap-val');
-  if (lbl) lbl.textContent = v.toLocaleString() + ' kbd';
+  if (lbl) lbl.textContent = v.toLocaleString() + ' thousand bbl';
   filterTerminals();
 }
 
@@ -6788,9 +6795,9 @@ loadScript(
   </div>
 </div>
 
-<div class="modal-overlay hidden" id="factSheetModal">
+<div class="modal-overlay hidden" id="factSheetModal" role="dialog" aria-modal="true" aria-labelledby="fs-name" onclick="if (event.target === this) closeFactSheet()">
   <div class="login-box" style="max-width:560px;text-align:left;">
-    <button class="modal-close-x" onclick="closeFactSheet()">×</button>
+    <button class="modal-close-x" onclick="closeFactSheet()" aria-label="Close">×</button>
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:2px;">
       <h2 style="font-family:var(--font-display);margin:0;" id="fs-name">—</h2>
     </div>
@@ -11086,6 +11093,53 @@ header > nav .nav-menu { top: calc(100% + 1px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+</style>
+
+<!-- T3 PANELS (apply_t3_panels.py) -->
+<script>
+// Esc closes the top-most detail panel: fact sheet first, then the map detail cards.
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  if (document.querySelector('header > nav .nav-group.open')) return; // the menu handler closes menus
+  const fs = document.getElementById('factSheetModal');
+  if (fs && !fs.classList.contains('hidden')) { e.preventDefault(); closeFactSheet(); return; }
+  const shown = function (id) { const el = document.getElementById(id); return el && el.style.display === 'block' && el.offsetParent !== null; };
+  if (shown('terminal-popup')) { e.preventDefault(); closePopup(); return; }
+  if (shown('pipe-popup') && typeof closePipePopup === 'function') { e.preventDefault(); closePipePopup(); return; }
+  if (shown('rig-popup') && typeof closeRigPopup === 'function') { e.preventDefault(); closeRigPopup(); return; }
+});
+</script>
+<style>
+/* Filter chips stay flat: depth is for buttons, not for chips */
+.product-tag.active { box-shadow: none !important; background-image: none !important; transform: none !important; }
+/* Modal backdrops: navy tint instead of near-black, no blur */
+.modal-overlay { background: rgba(23,43,77,.38); backdrop-filter: none; }
+.modal-close-x { width: 36px; height: 36px; top: 12px; right: 12px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; }
+.modal-close-x:hover, .popup-close:hover { background: var(--primary-soft); color: var(--text); }
+/* Facility fact sheet: 480px panel from the right */
+#factSheetModal { justify-content: flex-end; align-items: stretch; }
+#factSheetModal > .login-box {
+  width: 480px; max-width: 100% !important; height: 100%; max-height: 100%; overflow-y: auto; margin: 0;
+  border-radius: 16px 0 0 16px; border-right: 0; padding: 28px 28px 32px;
+  box-shadow: -12px 0 40px rgba(23,43,77,.18); animation: tbPanelIn .3s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+#factSheetModal #fs-name { font-size: 20px; font-weight: 600; padding-right: 44px; }
+@keyframes tbPanelIn { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* Map detail cards (facility, pipeline, rig) */
+.terminal-popup { width: 400px !important; max-width: calc(100vw - 28px) !important; border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px;
+  box-shadow: 0 12px 32px rgba(23,43,77,.16); max-height: calc(100vh - 160px); overflow-y: auto; }
+.popup-close { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.popup-name { font-size: 18px; font-weight: 600; padding-right: 36px; }
+@media (min-width: 861px) { .terminal-popup { left: calc(var(--sidebar-w) + 16px) !important; bottom: 40px !important; } }
+/* Phones: fact sheet and detail cards become bottom sheets */
+@media (max-width: 860px) {
+  #factSheetModal { align-items: flex-end; }
+  #factSheetModal > .login-box { width: 100%; height: auto; max-height: 88vh; border-radius: 16px 16px 0 0; border-right: 1px solid var(--border); padding: 26px 18px 28px;
+    animation: tbSheetUp .3s cubic-bezier(0.165, 0.84, 0.44, 1); }
+  #factSheetModal > .login-box::before, .terminal-popup::before { content: ''; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: #C9D6E2; }
+  .terminal-popup { left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100% !important; max-width: 100% !important; border-radius: 16px 16px 0 0; max-height: 70vh; padding-top: 24px; }
+}
+@keyframes tbSheetUp { from { transform: translateY(32px); opacity: 0; } to { transform: none; opacity: 1; } }
 </style>
 </body>
 </html>
