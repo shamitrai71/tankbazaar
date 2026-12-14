@@ -59,7 +59,7 @@ let firebaseReady = false, fbAuth = null, fbDb = null;
     // SDK here is used only for Authentication.
     firebaseReady = true;
     console.log('%c[TANK BAZAAR] Ready · project=' + FIREBASE_CONFIG.projectId +
-                ' · database=' + FIRESTORE_DB_ID, 'color:#2fa37c;font-weight:bold');
+                ' · database=' + FIRESTORE_DB_ID, 'color:#1F8A5B;font-weight:bold');
   } catch (e) { console.error('Firebase init failed:', e); }
 })();
 </script>
@@ -940,7 +940,7 @@ input[type="range"] {
 .status-bar span strong { color: var(--text-muted); }
 
 /* MAP CUSTOM STYLING */
-.leaflet-container { background: #08111a !important; }
+.leaflet-container { background: #f3f1ea !important; }
 .leaflet-tile { filter: brightness(0.72) saturate(0.35) sepia(0.25) hue-rotate(60deg); }
 .leaflet-popup-content-wrapper {
   background: var(--surface) !important;
@@ -1318,7 +1318,7 @@ input[type="range"] {
 .tbm-pop .pt { font-size:14px; font-weight:600; }
 .tbm-pop .pf { font-size:11px; margin-bottom:6px; }
 @media (max-width: 720px) { .tbm-box { top:auto; bottom:14px; left:10px; width:calc(100% - 20px); max-height:45%; } }
-.tb-sta-key{display:inline-block;width:7px;height:7px;border-radius:50%;border:2px solid #FFC145;margin-right:5px;vertical-align:-1px;box-sizing:content-box;}
+.tb-sta-key{display:inline-block;width:7px;height:7px;border-radius:50%;border:2px solid #A86B00;margin-right:5px;vertical-align:-1px;box-sizing:content-box;}
 .tb-sta-key-c{background:#f4f1e8;}
 .tb-sta-key-p{background:#FFFFFF;}
 .tb-sta-popup .mapboxgl-popup-content{background:#FFFFFF;color:#172B4D;border:1px solid #DFE5EC;border-radius:8px;}
@@ -1430,9 +1430,9 @@ input[type="range"] {
       <div class="filter-group">
         <div class="filter-label">Value Chain</div>
         <div class="product-tags">
-          <span class="product-tag active" data-vc="Upstream" onclick="tbToggleValueChain('Upstream')" title="Production: offshore platforms, FPSOs, field and gathering sites"><span style="color:#e07b39;">●</span> Upstream</span>
-          <span class="product-tag active" data-vc="Midstream" onclick="tbToggleValueChain('Midstream')" title="Storage, transport, gas processing, LNG and LPG"><span style="color:#2fa37c;">●</span> Midstream</span>
-          <span class="product-tag active" data-vc="Downstream" onclick="tbToggleValueChain('Downstream')" title="Refining, petrochemicals, chemicals, fertilisers and distribution to market"><span style="color:#5b8ac0;">●</span> Downstream</span>
+          <span class="product-tag active" data-vc="Upstream" onclick="tbToggleValueChain('Upstream')" title="Production: offshore platforms, FPSOs, field and gathering sites"><span style="color:#C2571A;">●</span> Upstream</span>
+          <span class="product-tag active" data-vc="Midstream" onclick="tbToggleValueChain('Midstream')" title="Storage, transport, gas processing, LNG and LPG"><span style="color:#1F8A5B;">●</span> Midstream</span>
+          <span class="product-tag active" data-vc="Downstream" onclick="tbToggleValueChain('Downstream')" title="Refining, petrochemicals, chemicals, fertilisers and distribution to market"><span style="color:#3D6FA8;">●</span> Downstream</span>
         </div>
       </div>
       <div class="filter-group">
@@ -1568,9 +1568,9 @@ input[type="range"] {
       <div class="globe-overlay-top">
         <div class="globe-segmented" id="globeSegmented">
           <button class="globe-seg-btn active" data-type="all" onclick="setGlobeType('all')">All</button>
-          <button class="globe-seg-btn" data-type="port" onclick="setGlobeType('port')"><i style="background:#2fa37c;"></i>Ports</button>
-          <button class="globe-seg-btn" data-type="inland" onclick="setGlobeType('inland')"><i style="background:#5b8ac0;"></i>Inland</button>
-          <button class="globe-seg-btn" data-type="floating" onclick="setGlobeType('floating')"><i style="background:#d4922f;"></i>Floating</button>
+          <button class="globe-seg-btn" data-type="port" onclick="setGlobeType('port')"><i style="background:#1F8A5B;"></i>Ports</button>
+          <button class="globe-seg-btn" data-type="inland" onclick="setGlobeType('inland')"><i style="background:#3D6FA8;"></i>Inland</button>
+          <button class="globe-seg-btn" data-type="floating" onclick="setGlobeType('floating')"><i style="background:#A86B00;"></i>Floating</button>
         </div>
         <div class="globe-ship-toggle-row">
           <button class="globe-ship-chip" id="globeShipToggle" onclick="toggleCategoryVisibility('ships')">
@@ -1587,12 +1587,12 @@ input[type="range"] {
       <div id="map"></div>
       <div id="mainStyleSwitcher" style="position:absolute; top:18px; left:22px; z-index:5; display:flex; flex-wrap:wrap; gap:6px; max-width:440px;">
         <span style="font-size: 11px; letter-spacing: 0; text-transform: none; color:var(--text-dim); align-self:center; margin-right:4px;">Map style</span>
-        <span class="product-tag active" data-mainstyle="dark" onclick="setMainMapStyle('dark')">Dark</span>
+        <span class="product-tag" data-mainstyle="dark" onclick="setMainMapStyle('dark')">Dark</span>
         <span class="product-tag" data-mainstyle="satellite" onclick="setMainMapStyle('satellite')">Satellite</span>
         <span class="product-tag" data-mainstyle="navNight" onclick="setMainMapStyle('navNight')">Nav Night</span>
         <span class="product-tag" data-mainstyle="outdoors" onclick="setMainMapStyle('outdoors')">Terrain</span>
         <span class="product-tag" data-mainstyle="light" onclick="setMainMapStyle('light')">Light</span>
-        <span class="product-tag" data-mainstyle="cleanLight" onclick="setMainMapStyle('cleanLight')" title="Flat light land + one light-blue water colour">Clean Light</span>
+        <span class="product-tag active" data-mainstyle="cleanLight" onclick="setMainMapStyle('cleanLight')" title="Flat light land + one light-blue water colour">Clean Light</span>
         <span class="product-tag" data-mainstyle="cleanGrey" onclick="setMainMapStyle('cleanGrey')" title="Flat cool-grey land + one light-blue water colour">Clean Grey</span>
         <span class="product-tag" data-mainstyle="cleanSand" onclick="setMainMapStyle('cleanSand')" title="Flat sand-toned land + one light-blue water colour">Clean Sand</span>
       </div>
@@ -1627,7 +1627,7 @@ input[type="range"] {
         <span class="product-tag" data-masterstyle="navNight" onclick="setMasterMapStyle('navNight')">Nav Night</span>
         <span class="product-tag" data-masterstyle="outdoors" onclick="setMasterMapStyle('outdoors')">Terrain</span>
         <span class="product-tag" data-masterstyle="light" onclick="setMasterMapStyle('light')">Light</span>
-        <span class="product-tag" data-masterstyle="cleanLight" onclick="setMasterMapStyle('cleanLight')">Clean Light</span>
+        <span class="product-tag active" data-masterstyle="cleanLight" onclick="setMasterMapStyle('cleanLight')">Clean Light</span>
         <span class="product-tag" data-masterstyle="cleanGrey" onclick="setMasterMapStyle('cleanGrey')">Clean Grey</span>
         <span class="product-tag" data-masterstyle="cleanSand" onclick="setMasterMapStyle('cleanSand')">Clean Sand</span>
       </div>
@@ -1644,9 +1644,9 @@ input[type="range"] {
           <select id="masterRegion" class="tbm-select" onchange="masterGoRegion(this.value)"></select>
           <div class="tbm-sec">Value chain</div>
           <div id="masterVcRows" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
-            <label class="tbm-row" style="margin:0;"><input type="checkbox" data-vc="Upstream" checked onchange="tbToggleValueChain('Upstream', this.checked)"><span class="tbm-sw" style="background:#e07b39;"></span><span>Upstream</span></label>
-            <label class="tbm-row" style="margin:0;"><input type="checkbox" data-vc="Midstream" checked onchange="tbToggleValueChain('Midstream', this.checked)"><span class="tbm-sw" style="background:#2fa37c;"></span><span>Midstream</span></label>
-            <label class="tbm-row" style="margin:0;"><input type="checkbox" data-vc="Downstream" checked onchange="tbToggleValueChain('Downstream', this.checked)"><span class="tbm-sw" style="background:#5b8ac0;"></span><span>Downstream</span></label>
+            <label class="tbm-row" style="margin:0;"><input type="checkbox" data-vc="Upstream" checked onchange="tbToggleValueChain('Upstream', this.checked)"><span class="tbm-sw" style="background:#C2571A;"></span><span>Upstream</span></label>
+            <label class="tbm-row" style="margin:0;"><input type="checkbox" data-vc="Midstream" checked onchange="tbToggleValueChain('Midstream', this.checked)"><span class="tbm-sw" style="background:#1F8A5B;"></span><span>Midstream</span></label>
+            <label class="tbm-row" style="margin:0;"><input type="checkbox" data-vc="Downstream" checked onchange="tbToggleValueChain('Downstream', this.checked)"><span class="tbm-sw" style="background:#3D6FA8;"></span><span>Downstream</span></label>
           </div>
           <div class="tbm-sec">Layers <span class="tbm-dim">· in view / total</span></div>
           <div id="masterLayerRows"></div>
@@ -1677,28 +1677,28 @@ input[type="range"] {
       </div>
       <div id="pipeStyleSwitcher" style="position:absolute; top:18px; left:22px; z-index:5; display:flex; flex-wrap:wrap; gap:6px; max-width:430px;">
         <span style="font-size: 11px; letter-spacing: 0; text-transform: none; color:var(--text-dim); align-self:center; margin-right:4px;">Map style</span>
-        <span class="product-tag active" data-pipestyle="dark" onclick="setPipeMapStyle('dark')">Dark</span>
+        <span class="product-tag" data-pipestyle="dark" onclick="setPipeMapStyle('dark')">Dark</span>
         <span class="product-tag" data-pipestyle="satellite" onclick="setPipeMapStyle('satellite')">Satellite</span>
         <span class="product-tag" data-pipestyle="navNight" onclick="setPipeMapStyle('navNight')">Nav Night</span>
         <span class="product-tag" data-pipestyle="outdoors" onclick="setPipeMapStyle('outdoors')">Terrain</span>
         <span class="product-tag" data-pipestyle="light" onclick="setPipeMapStyle('light')">Light</span>
-        <span class="product-tag" data-pipestyle="cleanLight" onclick="setPipeMapStyle('cleanLight')" title="Flat light land + one light-blue water colour">Clean Light</span>
+        <span class="product-tag active" data-pipestyle="cleanLight" onclick="setPipeMapStyle('cleanLight')" title="Flat light land + one light-blue water colour">Clean Light</span>
         <span class="product-tag" data-pipestyle="cleanGrey" onclick="setPipeMapStyle('cleanGrey')" title="Flat cool-grey land + one light-blue water colour">Clean Grey</span>
         <span class="product-tag" data-pipestyle="cleanSand" onclick="setPipeMapStyle('cleanSand')" title="Flat sand-toned land + one light-blue water colour">Clean Sand</span>
         <span class="product-tag tb-flow-toggle active" id="pipeFlowToggle" role="switch" aria-checked="true" tabindex="0" title="Moving dashes show the direction of flow. Switch off to save CPU and battery." onclick="togglePipeFlow()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePipeFlow();}" style="margin-left:10px;">Flow animation: On</span>
       </div>
       <div class="map-legend" style="max-height:calc(100% - 290px); overflow-y:auto;">
         <h4>Product <span style="color:var(--text-dim);font-weight:400;text-transform:none;letter-spacing:0;">· tap to hide</span></h4>
-        <div class="legend-item legend-filter active" data-pipecat="gas" onclick="togglePipeCategory('gas')"><div class="legend-dot" style="background:#FFC145;width:14px;height:3px;border-radius:2px;"></div>Gas</div>
-        <div class="legend-item legend-filter active" data-pipecat="crude" onclick="togglePipeCategory('crude')"><div class="legend-dot" style="background:#FF4136;width:14px;height:3px;border-radius:2px;"></div>Crude oil</div>
-        <div class="legend-item legend-filter active" data-pipecat="product" onclick="togglePipeCategory('product')"><div class="legend-dot" style="background:#FF8C1A;width:14px;height:3px;border-radius:2px;"></div>Refined product</div>
-        <div class="legend-item legend-filter active" data-pipecat="lpg" onclick="togglePipeCategory('lpg')"><div class="legend-dot" style="background:#00D9E9;width:14px;height:3px;border-radius:2px;"></div>LPG / NGL</div>
-        <div class="legend-item legend-filter active" data-pipecat="other" onclick="togglePipeCategory('other')"><div class="legend-dot" style="background:#B57BFF;width:14px;height:3px;border-radius:2px;"></div>Other</div>
+        <div class="legend-item legend-filter active" data-pipecat="gas" onclick="togglePipeCategory('gas')"><div class="legend-dot" style="background:#A86B00;width:14px;height:3px;border-radius:2px;"></div>Gas</div>
+        <div class="legend-item legend-filter active" data-pipecat="crude" onclick="togglePipeCategory('crude')"><div class="legend-dot" style="background:#CC3A2C;width:14px;height:3px;border-radius:2px;"></div>Crude oil</div>
+        <div class="legend-item legend-filter active" data-pipecat="product" onclick="togglePipeCategory('product')"><div class="legend-dot" style="background:#C8571B;width:14px;height:3px;border-radius:2px;"></div>Refined product</div>
+        <div class="legend-item legend-filter active" data-pipecat="lpg" onclick="togglePipeCategory('lpg')"><div class="legend-dot" style="background:#0B7A85;width:14px;height:3px;border-radius:2px;"></div>LPG / NGL</div>
+        <div class="legend-item legend-filter active" data-pipecat="other" onclick="togglePipeCategory('other')"><div class="legend-dot" style="background:#7B4FBF;width:14px;height:3px;border-radius:2px;"></div>Other</div>
         <div class="legend-item" style="opacity:0.7;margin-top:4px;font-size:9px;">Line width = capacity</div>
         <h4 style="margin-top:10px;">Status <span style="color:var(--text-dim);font-weight:400;text-transform:none;letter-spacing:0;">· tap to hide</span></h4>
         <div class="legend-item legend-filter active" data-pipestatus="operational" onclick="togglePipeStatus('operational')"><div class="legend-dot" style="background:#5FBF7A;width:9px;height:9px;"></div>Operational</div>
-        <div class="legend-item legend-filter active" data-pipestatus="construction" onclick="togglePipeStatus('construction')"><div class="legend-dotline" style="background-image:radial-gradient(circle at center,#FF2FB4 1.6px,transparent 2px);background-size:6px 6px;"></div>Under construction</div>
-        <div class="legend-item legend-filter active" data-pipestatus="proposed" onclick="togglePipeStatus('proposed')"><div class="legend-dotline" style="background-image:radial-gradient(circle at center,#FF2FB4 1.6px,transparent 2px);background-size:10px 6px;"></div>Proposed / planned</div>
+        <div class="legend-item legend-filter active" data-pipestatus="construction" onclick="togglePipeStatus('construction')"><div class="legend-dotline" style="background-image:radial-gradient(circle at center,#C2257A 1.6px,transparent 2px);background-size:6px 6px;"></div>Under construction</div>
+        <div class="legend-item legend-filter active" data-pipestatus="proposed" onclick="togglePipeStatus('proposed')"><div class="legend-dotline" style="background-image:radial-gradient(circle at center,#C2257A 1.6px,transparent 2px);background-size:10px 6px;"></div>Proposed / planned</div>
         <div class="legend-item legend-filter active" data-pipestatus="disrupted" onclick="togglePipeStatus('disrupted')"><div class="legend-dot" style="background:#C1502E;width:9px;height:9px;"></div>Disrupted / damaged</div>
         <div class="legend-item legend-filter active" data-pipestatus="idle" onclick="togglePipeStatus('idle')"><div class="legend-dot" style="background:#6B7A8F;width:9px;height:9px;"></div>Idle / mothballed</div>
         <div class="legend-item legend-filter active" data-pipestatus="other" onclick="togglePipeStatus('other')"><div class="legend-dot" style="background:#6B7A8F;width:9px;height:9px;opacity:0.6;"></div>Other / unclear</div>
@@ -1743,21 +1743,21 @@ input[type="range"] {
       </div>
       <div id="rigStyleSwitcher" style="position:absolute; top:18px; left:22px; z-index:5; display:flex; flex-wrap:wrap; gap:6px; max-width:430px;">
         <span style="font-size: 11px; letter-spacing: 0; text-transform: none; color:var(--text-dim); align-self:center; margin-right:4px;">Map style</span>
-        <span class="product-tag active" data-rigstyle="dark" onclick="setRigMapStyle('dark')">Dark</span>
+        <span class="product-tag" data-rigstyle="dark" onclick="setRigMapStyle('dark')">Dark</span>
         <span class="product-tag" data-rigstyle="satellite" onclick="setRigMapStyle('satellite')">Satellite</span>
         <span class="product-tag" data-rigstyle="navNight" onclick="setRigMapStyle('navNight')">Nav Night</span>
         <span class="product-tag" data-rigstyle="outdoors" onclick="setRigMapStyle('outdoors')">Terrain</span>
         <span class="product-tag" data-rigstyle="light" onclick="setRigMapStyle('light')">Light</span>
-        <span class="product-tag" data-rigstyle="cleanLight" onclick="setRigMapStyle('cleanLight')" title="Flat light land + one light-blue water colour">Clean Light</span>
+        <span class="product-tag active" data-rigstyle="cleanLight" onclick="setRigMapStyle('cleanLight')" title="Flat light land + one light-blue water colour">Clean Light</span>
         <span class="product-tag" data-rigstyle="cleanGrey" onclick="setRigMapStyle('cleanGrey')" title="Flat cool-grey land + one light-blue water colour">Clean Grey</span>
         <span class="product-tag" data-rigstyle="cleanSand" onclick="setRigMapStyle('cleanSand')" title="Flat sand-toned land + one light-blue water colour">Clean Sand</span>
       </div>
       <div class="map-legend" style="max-height:calc(100% - 290px); overflow-y:auto;">
         <h4>Rig Type <span style="color:var(--text-dim);font-weight:400;text-transform:none;letter-spacing:0;">· tap to hide</span></h4>
-        <div class="legend-item legend-filter active" data-rigtype="fixed" onclick="toggleRigType('fixed')"><div class="legend-dot" style="background:#FFC145;"></div>Fixed platform</div>
-        <div class="legend-item legend-filter active" data-rigtype="floating" onclick="toggleRigType('floating')"><div class="legend-dot" style="background:#00D9E9;"></div>Floating (FPSO/semi/drillship)</div>
-        <div class="legend-item legend-filter active" data-rigtype="land" onclick="toggleRigType('land')"><div class="legend-dot" style="background:#FF8C1A;"></div>Land rig</div>
-        <div class="legend-item legend-filter active" data-rigtype="other" onclick="toggleRigType('other')"><div class="legend-dot" style="background:#B57BFF;"></div>Other</div>
+        <div class="legend-item legend-filter active" data-rigtype="fixed" onclick="toggleRigType('fixed')"><div class="legend-dot" style="background:#A86B00;"></div>Fixed platform</div>
+        <div class="legend-item legend-filter active" data-rigtype="floating" onclick="toggleRigType('floating')"><div class="legend-dot" style="background:#0B7A85;"></div>Floating (FPSO/semi/drillship)</div>
+        <div class="legend-item legend-filter active" data-rigtype="land" onclick="toggleRigType('land')"><div class="legend-dot" style="background:#C8571B;"></div>Land rig</div>
+        <div class="legend-item legend-filter active" data-rigtype="other" onclick="toggleRigType('other')"><div class="legend-dot" style="background:#7B4FBF;"></div>Other</div>
         <h4 style="margin-top:10px;">Status <span style="color:var(--text-dim);font-weight:400;text-transform:none;letter-spacing:0;">· tap to hide</span></h4>
         <div class="legend-item legend-filter active" data-rigstatus="operational" onclick="toggleRigStatus('operational')"><div class="legend-dot" style="background:#5FBF7A;width:9px;height:9px;"></div>Operational</div>
         <div class="legend-item legend-filter active" data-rigstatus="development" onclick="toggleRigStatus('development')"><div class="legend-dot" style="background:#E8A33D;width:9px;height:9px;"></div>In development</div>
@@ -1769,7 +1769,7 @@ input[type="range"] {
         <div class="legend-item legend-filter active" id="rigBasinToggle" onclick="toggleRigBasins()"><div class="legend-dot" style="background:#7ee0b8;width:9px;height:9px;"></div>Basin locations</div>
         <div class="legend-item" style="opacity:0.7;margin-top:4px;font-size:9px;">Shaded outline = real surveyed extent (OGIM v3.0). Dot only = centroid, no boundary sourced yet.</div>
         <h4 style="margin-top:10px;">Oil Fields <span style="color:var(--text-dim);font-weight:400;text-transform:none;letter-spacing:0;">· tap to toggle</span></h4>
-        <div class="legend-item legend-filter active" id="rigFieldToggle" onclick="toggleRigFields()"><div class="legend-dot" style="background:#4fa8d8;width:9px;height:9px;"></div>Oil field locations</div>
+        <div class="legend-item legend-filter active" id="rigFieldToggle" onclick="toggleRigFields()"><div class="legend-dot" style="background:#2E78B7;width:9px;height:9px;"></div>Oil field locations</div>
         <div class="legend-item" style="opacity:0.7;margin-top:4px;font-size:9px;">Shaded outline = real surveyed field boundary. Dot only = point location.</div>
         <h4 style="margin-top:10px;">Size by Production <span style="color:var(--text-dim);font-weight:400;text-transform:none;letter-spacing:0;">· tap to toggle</span></h4>
         <div class="legend-item legend-filter" id="rigMajorToggle" onclick="toggleMajorOnly()"><div class="legend-dot" style="background:#e8c468;width:9px;height:9px;"></div>Major only</div>
@@ -2196,9 +2196,9 @@ const terminals = [
 
 // Facility-type metadata: label, marker color, glyph. Drives globe + map + filters.
 const TERMINAL_TYPES = {
-  port:     { label:"Port Terminals",       short:"Ports",      color:"#2fa37c", hex:0x2fa37c },
-  inland:   { label:"Inland Terminals",     short:"Inland",     color:"#5b8ac0", hex:0x5b8ac0 },
-  floating: { label:"Floating Facilities",  short:"Floating",   color:"#d4922f", hex:0xd4922f },
+  port:     { label:"Port Terminals",       short:"Ports",      color:"#1F8A5B", hex:0x1F8A5B },
+  inland:   { label:"Inland Terminals",     short:"Inland",     color:"#3D6FA8", hex:0x3D6FA8 },
+  floating: { label:"Floating Facilities",  short:"Floating",   color:"#A86B00", hex:0xA86B00 },
 };
 // Any terminal whose stored type isn't a known category (e.g. legacy "refinery")
 // safely resolves to "port" — refineries are now classified as port or inland.
@@ -2207,13 +2207,13 @@ function terminalType(t) { return TERMINAL_TYPES[t.type] ? t.type : 'port'; }
 // Facility-category metadata: drives marker/globe color + the category toggle chips.
 // Distinct from TERMINAL_TYPES (port/inland is a location attribute, not a category).
 const FACILITY_CATEGORIES = {
-  storage:                  { label: 'Storage Terminals', color: '#2fa37c', hex: 0x2fa37c },
-  refineries:                { label: 'Refineries',        color: '#e2574c', hex: 0xe2574c },
-  petrochemicals:             { label: 'Petrochemicals',    color: '#c77dff', hex: 0xc77dff },
-  chemicals:                  { label: 'Chemicals',         color: '#f4a259', hex: 0xf4a259 },
-  fertilisers:                 { label: 'Fertilizer Plants', color: '#7fd858', hex: 0x7fd858 },
-  'gas-processing-lng-lpg':   { label: 'Gas Processing',    color: '#ffd166', hex: 0xffd166 },
-  'offshore-production':      { label: 'Offshore Production', color: '#3ab7c4', hex: 0x3ab7c4 },
+  storage:                  { label: 'Storage Terminals', color: '#1F8A5B', hex: 0x1F8A5B },
+  refineries:                { label: 'Refineries',        color: '#C0392B', hex: 0xC0392B },
+  petrochemicals:             { label: 'Petrochemicals',    color: '#954BB5', hex: 0x954BB5 },
+  chemicals:                  { label: 'Chemicals',         color: '#C8571B', hex: 0xC8571B },
+  fertilisers:                 { label: 'Fertilizer Plants', color: '#4E7F1E', hex: 0x4E7F1E },
+  'gas-processing-lng-lpg':   { label: 'Gas Processing',    color: '#8F7400', hex: 0x8F7400 },
+  'offshore-production':      { label: 'Offshore Production', color: '#0B7A85', hex: 0x0B7A85 },
 };
 // Dual-tagged facilities (e.g. refineries+petrochemicals) get ONE marker color —
 // priority order below picks which category "wins" the marker for display purposes.
@@ -2918,7 +2918,7 @@ function buildTerminalLayers() {
         'circle-color': ['get', 'color'],
         'circle-opacity': 0.9,
         'circle-stroke-width': 1.5,
-        'circle-stroke-color': 'rgba(255,255,255,0.3)',
+        'circle-stroke-color': '#FFFFFF',
       },
     });
 
@@ -3139,7 +3139,7 @@ function tbAddScaleBars(map) {
 
 // MAIN MAP STYLE SWITCHER - same catalogue on all three maps.
 const MAIN_MAP_STYLES = tbStyleCatalogue();
-let currentMainStyle = tbSavedStyleKey('main', 'dark');
+let currentMainStyle = tbSavedStyleKey('main', 'cleanLight');
 
 function setMainMapStyle(key) {
   // Only meaningful on the Mapbox engine - Leaflet/Google have their own tiles.
@@ -3190,10 +3190,10 @@ function initLeafletMap() {
 }
 
 function getMarkerColor(cap) {
-  if (cap > 8000) return '#e05c4f';
-  if (cap > 4000) return '#d9a441';
-  if (cap > 2000) return '#2fa37c';
-  return '#46594f';
+  if (cap > 8000) return '#B42318';
+  if (cap > 4000) return '#A86B00';
+  if (cap > 2000) return '#1F8A5B';
+  return '#7A8CA0';
 }
 function getTypeColor(t) { return (FACILITY_CATEGORIES[facilityCategory(t)] || FACILITY_CATEGORIES.storage).color; }
 
@@ -4404,7 +4404,7 @@ function terminalFiltersActive() {
 // segment rules in the seeder. Pipelines are Midstream and rigs and oil fields are Upstream (sg).
 // One shared choice drives the facilities sidebar, the map, the globe and the master map.
 const TB_VC = ['Upstream', 'Midstream', 'Downstream'];
-const TB_VC_COLORS = { Upstream: '#e07b39', Midstream: '#2fa37c', Downstream: '#5b8ac0' };
+const TB_VC_COLORS = { Upstream: '#C2571A', Midstream: '#1F8A5B', Downstream: '#3D6FA8' };
 let tbVcOn = (function () {
   const d = { Upstream: true, Midstream: true, Downstream: true };
   try { const v = JSON.parse(localStorage.getItem('tb_value_chain') || 'null'); if (v && typeof v === 'object') TB_VC.forEach(k => { if (typeof v[k] === 'boolean') d[k] = v[k]; }); } catch (e) {}
@@ -9545,7 +9545,7 @@ async function initAdminSections() {
 // ═══════════════════════════════════════════════════════════════
 mapboxgl.accessToken = 'pk.eyJ1Ijoic2hhbWl0cmFpNzEiLCJhIjoiY210eW5qeGVqMDdrOTRqczhrN20zZmFlNiJ9.H9BAJZpWKMEZAv_e0T4czA';
 
-const PIPE_COLORS = { gas:'#FFC145', crude:'#FF4136', product:'#FF8C1A', lpg:'#00D9E9', other:'#B57BFF' };
+const PIPE_COLORS = { gas:'#A86B00', crude:'#CC3A2C', product:'#C8571B', lpg:'#0B7A85', other:'#7B4FBF' };
 // ---------------------------------------------------------------------------
 // NOT-YET-IN-SERVICE PIPELINES (status 'construction' and 'proposed')
 // Drawn as a round-dotted line in one prominent colour (hot magenta - not used by
@@ -9556,7 +9556,7 @@ const PIPE_COLORS = { gas:'#FFC145', crude:'#FF4136', product:'#FF8C1A', lpg:'#0
 // own three layers, so the user's category / status / capacity filters apply to
 // both (see tbPipeLayerFilters, used by updatePipeFilter).
 // ---------------------------------------------------------------------------
-const PIPE_DEV_COLOR = '#FF2FB4';
+const PIPE_DEV_COLOR = '#C2257A';
 const PIPE_DEV_STATUSES = ['construction', 'proposed'];
 
 function tbPipeLayerFilters(userFilter) {
@@ -9869,7 +9869,7 @@ function buildPipeLayers() {
 
 // Same style catalogue as the terminal and rig maps (see tbStyleCatalogue).
 const PIPE_MAP_STYLES = tbStyleCatalogue();
-let currentPipeStyle = tbSavedStyleKey('pipe', 'dark');
+let currentPipeStyle = tbSavedStyleKey('pipe', 'cleanLight');
 
 function setPipeMapStyle(key) {
   if (!pipeMap || !PIPE_MAP_STYLES[key] || key === currentPipeStyle) return;
@@ -10115,7 +10115,7 @@ const RIG_DEFAULT_TYPE_N = activeRigTypes.size, RIG_DEFAULT_STATUS_N = activeRig
 let rigBasinsVisible = true;
 let rigSearchQuery = '';
 
-const RIG_TYPE_COLORS = { fixed:'#FFC145', floating:'#00D9E9', land:'#FF8C1A', other:'#B57BFF', undeveloped:'#B57BFF' };
+const RIG_TYPE_COLORS = { fixed:'#A86B00', floating:'#0B7A85', land:'#C8571B', other:'#7B4FBF', undeveloped:'#7B4FBF' };
 
 function initRigMapOnce() {
   if (rigMap) { rigMap.resize(); return; }
@@ -10356,9 +10356,9 @@ function buildRigLayers() {
     // being mistaken for the green surveyed OGIM polygons above.
     rigMap.addSource('rig-basin-hulls', { type: 'geojson', data: rigBasinHullGeoJSON() });
     rigMap.addLayer({ id: 'rig-basin-hull-fill', type: 'fill', source: 'rig-basin-hulls',
-      paint: { 'fill-color': '#e0b87e', 'fill-opacity': 0.08 } });
+      paint: { 'fill-color': '#A86B00', 'fill-opacity': 0.08 } });
     rigMap.addLayer({ id: 'rig-basin-hull-line', type: 'line', source: 'rig-basin-hulls',
-      paint: { 'line-color': '#e0b87e', 'line-width': 1.1, 'line-opacity': 0.6, 'line-dasharray': [2, 1.5] } });
+      paint: { 'line-color': '#A86B00', 'line-width': 1.1, 'line-opacity': 0.6, 'line-dasharray': [2, 1.5] } });
 
     // Lowest-confidence tier: a user-supplied approximate bounding box - faint
     // grey and finely dotted, deliberately the least visually assertive of the
@@ -10408,7 +10408,7 @@ function buildRigLayers() {
       const _hp = new mapboxgl.Popup({ offset: 12 }).setLngLat(e.lngLat).setHTML(
         `<div style="font-family:Inter,sans-serif;background:#FFFFFF;color:#172B4D;padding:2px;">
            <div style="font-size:14px;font-weight:600;">${p.n}</div>
-           <div style="font-size:11px;color:#e0b87e;margin-bottom:6px;">Basin · DERIVED footprint (${p.kind || ('convex hull of ' + (p.pts || '?') + ' real field points')}) - not a surveyed boundary</div>
+           <div style="font-size:11px;color:#A86B00;margin-bottom:6px;">Basin · DERIVED footprint (${p.kind || ('convex hull of ' + (p.pts || '?') + ' real field points')}) - not a surveyed boundary</div>
            <div style="font-size:11.5px;color:#5F6B7A;">Country: ${p.c || '—'} · Rig-tracker fields: ${p.rigs || '—'}</div>
          </div>`
       ).addTo(rigMap);
@@ -10468,22 +10468,22 @@ function buildRigLayers() {
     // p25=0.22, median=1.18, p75=4.2, p95=25, max=299 million bbl/y).
     rigMap.addSource('rig-field-polys', { type: 'geojson', data: rigFieldPolyGeoJSON() });
     rigMap.addLayer({ id: 'rig-field-fill', type: 'fill', source: 'rig-field-polys',
-      paint: { 'fill-color': '#4fa8d8',
+      paint: { 'fill-color': '#2E78B7',
         'fill-opacity': ['interpolate',['linear'],['get','oilprod'], 0,0.08, 1,0.12, 5,0.18, 25,0.26, 300,0.36] } });
     rigMap.addLayer({ id: 'rig-field-line', type: 'line', source: 'rig-field-polys',
-      paint: { 'line-color': '#4fa8d8', 'line-opacity': 0.65,
+      paint: { 'line-color': '#2E78B7', 'line-opacity': 0.65,
         'line-width': ['interpolate',['linear'],['get','oilprod'], 0,0.7, 1,1, 5,1.6, 25,2.4, 300,3.5] } });
 
     rigMap.addSource('rig-field-points', { type: 'geojson', data: rigFieldPointGeoJSON() });
     rigMap.addLayer({ id: 'rig-field-point-halo', type: 'circle', source: 'rig-field-points', paint: {
-      'circle-color': '#4fa8d8',
+      'circle-color': '#2E78B7',
       'circle-radius': ['interpolate',['linear'],['zoom'],
         1, ['interpolate',['linear'],['get','oilprod'], 0,3, 1,3.5, 5,5, 25,7, 300,10],
         6, ['interpolate',['linear'],['get','oilprod'], 0,7, 1,8, 5,11, 25,15, 300,20]],
       'circle-opacity': 0.15, 'circle-blur': 0.6
     }});
     rigMap.addLayer({ id: 'rig-field-point', type: 'circle', source: 'rig-field-points', paint: {
-      'circle-color': '#4fa8d8',
+      'circle-color': '#2E78B7',
       'circle-radius': ['interpolate',['linear'],['zoom'],
         1, ['interpolate',['linear'],['get','oilprod'], 0,1.6, 1,2, 5,2.8, 25,3.8, 300,5.2],
         6, ['interpolate',['linear'],['get','oilprod'], 0,3, 1,3.6, 5,5, 25,6.8, 300,9]],
@@ -10519,7 +10519,7 @@ function buildRigLayers() {
 
 // Same style catalogue as the terminal and pipeline maps (see tbStyleCatalogue).
 const RIG_MAP_STYLES = tbStyleCatalogue();
-let currentRigStyle = tbSavedStyleKey('rig', 'dark');
+let currentRigStyle = tbSavedStyleKey('rig', 'cleanLight');
 
 function setRigMapStyle(key) {
   if (!rigMap || !RIG_MAP_STYLES[key] || key === currentRigStyle) return;
@@ -10692,16 +10692,16 @@ let PIPE_DATA_RAW = [];
 // ═══════════════════════════════════════════════════════════════
 let masterMap = null, masterLoaded = false, masterPopup = null;
 const MASTER_MAP_STYLES = tbStyleCatalogue();
-let currentMasterStyle = tbSavedStyleKey('master', 'dark');
+let currentMasterStyle = tbSavedStyleKey('master', 'cleanLight');
 const TB_MASTER_GROUPS = [
-  { key: 'termStorage',  label: 'Storage terminals',               color: '#2fa37c' },
-  { key: 'termProcess',  label: 'Process plants (refineries, gas, chemicals)', color: '#e0b84f' },
-  { key: 'termFloating', label: 'Floating production units (FPSO, FLNG)', color: '#d4922f' },
-  { key: 'approx',       label: 'Ring terminals with approximate positions', color: 'transparent', ring: '#ffd34d' },
-  { key: 'pipeOp',       label: 'Pipelines in service',             color: '#FF8C1A' },
+  { key: 'termStorage',  label: 'Storage terminals',               color: '#1F8A5B' },
+  { key: 'termProcess',  label: 'Process plants (refineries, gas, chemicals)', color: '#C0392B' },
+  { key: 'termFloating', label: 'Floating production units (FPSO, FLNG)', color: '#A86B00' },
+  { key: 'approx',       label: 'Ring terminals with approximate positions', color: 'transparent', ring: '#A86B00' },
+  { key: 'pipeOp',       label: 'Pipelines in service',             color: '#C8571B' },
   { key: 'pipeDev',      label: 'Pipelines proposed / under construction', color: PIPE_DEV_COLOR },
-  { key: 'rigs',         label: 'Rigs and platforms',               color: '#00D9E9' },
-  { key: 'fields',       label: 'Oil fields',                       color: '#4fa8d8' },
+  { key: 'rigs',         label: 'Rigs and platforms',               color: '#0B7A85' },
+  { key: 'fields',       label: 'Oil fields',                       color: '#2E78B7' },
   { key: 'basins',       label: 'Basins',                           color: '#7ee0b8' },
 ];
 const TB_MASTER_REGIONS = [
@@ -10780,7 +10780,7 @@ function buildMasterLayers() {
   M.addSource('m-basin-hulls', { type: 'geojson', data: rigBasinHullGeoJSON() });
   M.addSource('m-basin-bboxes', { type: 'geojson', data: rigBasinBboxGeoJSON() });
   M.addSource('m-basin-dots', { type: 'geojson', data: rigBasinDotGeoJSON() });
-  const bc = light ? '#17795a' : '#7ee0b8', hc = light ? '#a8741a' : '#e0b87e';
+  const bc = light ? '#17795a' : '#7ee0b8', hc = light ? '#a8741a' : '#A86B00';
   add({ id: 'm-basin-fill', type: 'fill', source: 'm-basin-polys', paint: { 'fill-color': bc, 'fill-opacity': light ? 0.06 : 0.08 } });
   add({ id: 'm-basin-line', type: 'line', source: 'm-basin-polys', paint: { 'line-color': bc, 'line-width': 1.1, 'line-opacity': light ? 0.85 : 0.5 } });
   add({ id: 'm-basin-hull-fill', type: 'fill', source: 'm-basin-hulls', paint: { 'fill-color': hc, 'fill-opacity': 0.06 } });
@@ -10792,8 +10792,8 @@ function buildMasterLayers() {
     paint: { 'text-color': light ? '#0f5c43' : 'rgba(126,224,184,.8)', 'text-halo-color': light ? '#ffffff' : '#0a1512', 'text-halo-width': 1.2 } });
   // Oil-field outlines
   M.addSource('m-field-polys', { type: 'geojson', data: rigFieldPolyGeoJSON() });
-  add({ id: 'm-field-fill', type: 'fill', source: 'm-field-polys', paint: { 'fill-color': '#4fa8d8', 'fill-opacity': ['interpolate', ['linear'], ['get', 'oilprod'], 0, 0.08, 5, 0.16, 300, 0.32] } });
-  add({ id: 'm-field-line', type: 'line', source: 'm-field-polys', paint: { 'line-color': '#4fa8d8', 'line-opacity': 0.6, 'line-width': ['interpolate', ['linear'], ['get', 'oilprod'], 0, 0.6, 5, 1.3, 300, 3] } });
+  add({ id: 'm-field-fill', type: 'fill', source: 'm-field-polys', paint: { 'fill-color': '#2E78B7', 'fill-opacity': ['interpolate', ['linear'], ['get', 'oilprod'], 0, 0.08, 5, 0.16, 300, 0.32] } });
+  add({ id: 'm-field-line', type: 'line', source: 'm-field-polys', paint: { 'line-color': '#2E78B7', 'line-opacity': 0.6, 'line-width': ['interpolate', ['linear'], ['get', 'oilprod'], 0, 0.6, 5, 1.3, 300, 3] } });
   // Pipelines (same look as the pipeline tracker, without the flow animation)
   M.addSource('pipelines', { type: 'geojson', data: pipeToGeoJSON(PIPE_DATA), lineMetrics: true });
   const capW = function (a, b, c, d) { return ['interpolate', ['linear'], ['coalesce', ['get', 'capacity'], 8], 0, a, 10, b, 50, c, 150, d]; };
@@ -10806,7 +10806,7 @@ function buildMasterLayers() {
   add({ id: 'm-pipe-hit', type: 'line', source: 'pipelines', paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 18 } });
   // Oil-field points (fields without an outline)
   M.addSource('m-field-points', { type: 'geojson', data: rigFieldPointGeoJSON() });
-  add({ id: 'm-field-point', type: 'circle', source: 'm-field-points', paint: { 'circle-color': '#4fa8d8', 'circle-opacity': 0.8,
+  add({ id: 'm-field-point', type: 'circle', source: 'm-field-points', paint: { 'circle-color': '#2E78B7', 'circle-opacity': 0.8,
     'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, ['interpolate', ['linear'], ['get', 'oilprod'], 0, 1.6, 5, 2.8, 300, 5.2], 6, ['interpolate', ['linear'], ['get', 'oilprod'], 0, 3, 5, 5, 300, 9]] } });
   add({ id: 'm-field-hit', type: 'circle', source: 'm-field-points', paint: { 'circle-color': '#000', 'circle-opacity': 0, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 8, 6, 14] } });
   // Terminals and facilities
@@ -10815,7 +10815,7 @@ function buildMasterLayers() {
   add({ id: 'm-term-point', type: 'circle', source: 'm-terminals', paint: { 'circle-radius': ['/', ['get', 'size'], 2], 'circle-color': ['get', 'color'], 'circle-opacity': 0.92,
     'circle-stroke-width': 1.3, 'circle-stroke-color': light ? 'rgba(0,0,0,0.35)' : 'rgba(255,255,255,0.35)' } });
   add({ id: 'm-term-approx', type: 'circle', source: 'm-terminals', filter: ['==', ['get', 'approx'], 1],
-    paint: { 'circle-radius': ['+', ['/', ['get', 'size'], 2], 4], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-width': 1.6, 'circle-stroke-color': '#ffd34d', 'circle-stroke-opacity': 0.95 } });
+    paint: { 'circle-radius': ['+', ['/', ['get', 'size'], 2], 4], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-width': 1.6, 'circle-stroke-color': '#A86B00', 'circle-stroke-opacity': 0.95 } });
   add({ id: 'm-term-hit', type: 'circle', source: 'm-terminals', paint: { 'circle-color': '#000', 'circle-opacity': 0, 'circle-radius': ['max', 9, ['/', ['get', 'size'], 1.6]] } });
   // Rigs and platforms
   M.addSource('m-rigs', { type: 'geojson', data: rigsToGeoJSON(RIG_DATA) });
@@ -10896,7 +10896,7 @@ function tbMasterOpen(layerId, p, lngLat) {
   if (layerId === 'm-field-hit' || layerId === 'm-field-fill') { const f = RIG_FIELDS[p.i]; if (f) tbMasterMapPopup(lngLat || [f.lng, f.lat], tbFieldPopupHTML(f)); return; }
   if (layerId === 'm-basin-fill' || layerId === 'm-basin-hull-fill') {
     const derived = layerId === 'm-basin-hull-fill';
-    tbMasterMapPopup(lngLat, '<div class="tbm-pop"><div class="pt">' + tbLegalEsc(p.n || '') + '</div><div class="pf" style="color:' + (derived ? '#e0b87e' : '#2fa37c') + ';">Basin · ' +
+    tbMasterMapPopup(lngLat, '<div class="tbm-pop"><div class="pt">' + tbLegalEsc(p.n || '') + '</div><div class="pf" style="color:' + (derived ? '#A86B00' : '#1F8A5B') + ';">Basin · ' +
       (derived ? 'derived footprint (' + tbLegalEsc(p.kind || 'convex hull of field points') + '), not a surveyed boundary' : 'surveyed extent (OGIM v3.0, <a href="#" onclick="tbOpenCredits(\'OGIM\');return false;" style="color:#7ee0b8;">CC BY 4.0</a>)') +
       '</div><div style="font-size:11.5px;color:#5F6B7A;">Country: ' + tbLegalEsc(p.c || '—') + ' · Rig-tracker fields: ' + (p.rigs || '—') + '</div></div>');
   }
@@ -10966,10 +10966,10 @@ function masterToggleBox() {
 }
 function tbMasterItem(kind, ref) {
   const esc = tbLegalEsc;
-  if (kind === 't') { const t = ref; return { kind: 'Terminal', color: '#2fa37c', name: t.name, sub: (t.op || tbOwnerOf(t)) + ' · ' + (t.city || '') + ', ' + (t.country || '') + (t.posAcc === 'town' || t.posAcc === 'grid' ? ' · approximate position' : ''), go: 't:' + t.id }; }
+  if (kind === 't') { const t = ref; return { kind: 'Terminal', color: '#1F8A5B', name: t.name, sub: (t.op || tbOwnerOf(t)) + ' · ' + (t.city || '') + ', ' + (t.country || '') + (t.posAcc === 'town' || t.posAcc === 'grid' ? ' · approximate position' : ''), go: 't:' + t.id }; }
   if (kind === 'p') { const p = PIPE_DATA[ref]; return { kind: 'Pipeline', color: PIPE_COLORS[p.cat] || PIPE_COLORS.other, name: p.n, sub: (p.co || '') + ' · ' + (p.sr || p.st), go: 'p:' + ref }; }
-  if (kind === 'r') { const r = RIG_DATA[ref]; return { kind: 'Rig', color: RIG_TYPE_COLORS[r.tc] || '#00D9E9', name: r.n, sub: (r.fld || '') + ' · ' + (r.st || ''), go: 'r:' + ref }; }
-  const f = RIG_FIELDS[ref]; return { kind: 'Field', color: '#4fa8d8', name: f.n, sub: (f.op || '') + ' · ' + (f.c || ''), go: 'f:' + ref };
+  if (kind === 'r') { const r = RIG_DATA[ref]; return { kind: 'Rig', color: RIG_TYPE_COLORS[r.tc] || '#0B7A85', name: r.n, sub: (r.fld || '') + ' · ' + (r.st || ''), go: 'r:' + ref }; }
+  const f = RIG_FIELDS[ref]; return { kind: 'Field', color: '#2E78B7', name: f.n, sub: (f.op || '') + ' · ' + (f.c || ''), go: 'f:' + ref };
 }
 function tbMasterListHTML(items, more) {
   if (!items.length) return '<div class="tbm-dim" style="padding:4px 2px;">Nothing found.</div>';
