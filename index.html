@@ -82,16 +82,16 @@ function loadScript(src, cb, fallbackSrc) {
 </script>
 <style>
 :root {
-  --bg: #0a0f0d;
-  --surface: #101814;
-  --surface2: #18241e;
-  --border: #24362c;
+  --bg: #F5F7FA;
+  --surface: #FFFFFF;
+  --surface2: #EAF0F6;
+  --border: #DFE5EC;
   --accent: #d9a441;
   --accent2: #2fa37c;
   --accent3: #6fd98f;
-  --text: #eef4ef;
-  --text-muted: #7d9388;
-  --text-dim: #46594f;
+  --text: #172B4D;
+  --text-muted: #526173;
+  --text-dim: #5F6B7A;
   --danger: #e05c4f;
   --gold: #e8c170;
   --font-display: 'Chakra Petch', sans-serif;
@@ -1060,7 +1060,7 @@ input[type="range"] {
 }
 .globe-segmented {
   pointer-events: auto; display: inline-flex; gap: 4px;
-  background: rgba(16,24,20,0.72); border: 1px solid var(--border);
+  background: rgba(255,255,255,0.94); border: 1px solid var(--border);
   border-radius: 10px; padding: 4px; backdrop-filter: blur(6px);
   flex-wrap: wrap; justify-content: center;
 }
@@ -1077,7 +1077,7 @@ input[type="range"] {
 .globe-ship-toggle-row { pointer-events: auto; margin-top: 8px; display: flex; justify-content: center; }
 .globe-ship-chip {
   display: inline-flex; align-items: center; gap: 6px;
-  background: rgba(16,24,20,0.72); border: 1px solid var(--border);
+  background: rgba(255,255,255,0.94); border: 1px solid var(--border);
   border-radius: 9px; padding: 6px 12px; cursor: pointer;
   color: var(--text-muted); font-family: var(--font-mono); font-size: 11px; font-weight: 600;
   backdrop-filter: blur(6px); transition: all 0.18s;
@@ -1091,7 +1091,7 @@ input[type="range"] {
 }
 .cat-chip {
   display: inline-flex; align-items: center; gap: 5px;
-  background: rgba(16,24,20,0.72); border: 1px solid var(--border);
+  background: rgba(255,255,255,0.94); border: 1px solid var(--border);
   border-radius: 8px; padding: 4px 9px; cursor: pointer;
   color: var(--text-muted); font-family: var(--font-mono); font-size: 10px; font-weight: 600;
   backdrop-filter: blur(6px); transition: all 0.18s; white-space: nowrap;
@@ -1103,7 +1103,7 @@ input[type="range"] {
 .globe-seg-btn.active i { box-shadow: 0 0 0 1.5px rgba(6,17,13,0.3); }
 .globe-tip {
   position: fixed; z-index: 25; pointer-events: none;
-  background: rgba(16,24,20,0.94); border: 1px solid var(--border);
+  background: rgba(255,255,255,0.94); border: 1px solid var(--border);
   color: var(--text); font: 12px var(--font-mono); padding: 5px 9px;
   border-radius: 7px; transform: translate(-50%,-160%); opacity: 0;
   transition: opacity 0.12s; white-space: nowrap;
@@ -1237,7 +1237,7 @@ input[type="range"] {
 .mapboxgl-popup-content > div[style*="background:#0e1d19"] { background: transparent !important; padding: 0 !important; }
 
 /* Rig map counters sit on a dark pill so they stay readable on the light basemaps (white text on a pale map was invisible) */
-#rigStats { padding: 7px 14px; background: rgba(16,24,20,0.82); border: 1px solid var(--border); border-radius: 10px; }
+#rigStats { padding: 7px 14px; background: rgba(255,255,255,0.94); border: 1px solid var(--border); border-radius: 10px; }
 
 /* Back-to-normal compass button and the flow-animation switch */
 .tb-compass-btn { color: var(--text); }
@@ -1247,7 +1247,7 @@ input[type="range"] {
 .tb-flow-toggle { white-space: nowrap; }
 .tb-flow-toggle::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); margin-right: 6px; vertical-align: middle; }
 .tb-flow-toggle.active::before { background: var(--accent3); box-shadow: 0 0 6px var(--accent3); }
-#pipeStats { padding: 7px 14px; background: rgba(16,24,20,0.82); border: 1px solid var(--border); border-radius: 10px; }
+#pipeStats { padding: 7px 14px; background: rgba(255,255,255,0.94); border: 1px solid var(--border); border-radius: 10px; }
 
 /* Admin database notice + the technical-details block on the sign-in wall.
    This page has NO generic .hidden rule (only .modal-overlay.hidden, .pill-dropdown.hidden ...), so a bare class="hidden" did nothing:
@@ -1257,7 +1257,7 @@ input[type="range"] {
 #dbHealthBanner.hidden, #pendingGateDetail.hidden { display: none !important; }
 /* ── Master map controls ── */
 .tbm-box { position:absolute; top:62px; left:22px; z-index:6; width:300px; max-width:calc(100% - 44px); max-height:calc(100% - 84px); display:flex; flex-direction:column;
-  background:rgba(10,21,18,.92); border:1px solid var(--border); border-radius:10px; box-shadow:0 6px 24px rgba(0,0,0,.35); font-size:12px; color:var(--text); }
+  background:rgba(255,255,255,.96); border:1px solid var(--border); border-radius:10px; box-shadow:0 6px 24px rgba(23,43,77,.12); font-size:12px; color:var(--text); }
 .tbm-box.collapsed { width:auto; }
 .tbm-box.collapsed .tbm-body { display:none; }
 .tbm-collapse { background:none; border:0; color:var(--text); font-weight:600; font-size:12.5px; text-align:left; padding:9px 12px; cursor:pointer; }
@@ -1265,7 +1265,7 @@ input[type="range"] {
 .tbm-sec { font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-dim); margin:10px 0 5px; }
 .tbm-dim { color:var(--text-dim); text-transform:none; letter-spacing:0; font-size:10.5px; }
 .tbm-select, .tbm-input { width:100%; box-sizing:border-box; padding:7px 9px; border-radius:6px; border:1px solid var(--border); background:rgba(255,255,255,.05); color:var(--text); font-size:12px; }
-.tbm-select option { background:#0e1d19; color:#e8f1ee; }
+.tbm-select option { background:#FFFFFF; color:#172B4D; }
 .tbm-row { display:flex; align-items:center; gap:8px; padding:4px 2px; cursor:pointer; border-radius:5px; user-select:none; }
 .tbm-row:hover { background:rgba(255,255,255,.05); }
 .tbm-row input { margin:0; accent-color:var(--accent); }
@@ -1278,16 +1278,16 @@ input[type="range"] {
 .tbm-item b { font-weight:600; }
 .tbm-item .tbm-k { font-size:9.5px; text-transform:uppercase; letter-spacing:.06em; margin-right:5px; }
 .tbm-item .tbm-s { color:var(--text-dim); font-size:11px; }
-.tbm-pop { font-family:Inter,sans-serif; color:#e8f1ee; }
+.tbm-pop { font-family:Inter,sans-serif; color:#172B4D; }
 .tbm-pop .pt { font-size:14px; font-weight:600; }
 .tbm-pop .pf { font-size:11px; margin-bottom:6px; }
 @media (max-width: 720px) { .tbm-box { top:auto; bottom:14px; left:10px; width:calc(100% - 20px); max-height:45%; } }
 .tb-sta-key{display:inline-block;width:7px;height:7px;border-radius:50%;border:2px solid #FFC145;margin-right:5px;vertical-align:-1px;box-sizing:content-box;}
 .tb-sta-key-c{background:#f4f1e8;}
-.tb-sta-key-p{background:#10161b;}
-.tb-sta-popup .mapboxgl-popup-content{background:#10161b;color:#e8efe9;border:1px solid #26332c;border-radius:8px;}
-.tb-sta-popup .mapboxgl-popup-tip{border-top-color:#10161b;border-bottom-color:#10161b;}
-.tb-sta-popup .mapboxgl-popup-close-button{color:#e8efe9;}
+.tb-sta-key-p{background:#FFFFFF;}
+.tb-sta-popup .mapboxgl-popup-content{background:#FFFFFF;color:#172B4D;border:1px solid #DFE5EC;border-radius:8px;}
+.tb-sta-popup .mapboxgl-popup-tip{border-top-color:#FFFFFF;border-bottom-color:#FFFFFF;}
+.tb-sta-popup .mapboxgl-popup-close-button{color:#526173;}
 .tb-sta-popup a{color:#2fa37c;}
 </style>
 </head>
@@ -1296,9 +1296,9 @@ input[type="range"] {
 <!-- Boot loader: covers the blank moment while terminals/Firestore/scripts
      load. Hidden once startApp() reaches its render point; also has a hard
      safety timeout so a future error can never leave it stuck on screen. -->
-<div id="bootLoader" style="position:fixed;inset:0;z-index:99999;background:#07120d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity 0.35s ease;">
+<div id="bootLoader" style="position:fixed;inset:0;z-index:99999;background:#F5F7FA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity 0.35s ease;">
   <img src="logo.png" alt="Tank Bazaar" style="width:104px;height:104px;animation:bootPulse 1.4s ease-in-out infinite;">
-  <div style="font-family:Georgia,serif;color:#eef4ef;font-size:26px;letter-spacing:1.5px;">TANK <span style="color:#d9a441;">BAZAAR</span></div>
+  <div style="font-family:Georgia,serif;color:#172B4D;font-size:26px;letter-spacing:1.5px;">TANK <span style="color:#d9a441;">BAZAAR</span></div>
   <div style="font-size:13px;color:#7d9388;font-family:ui-monospace,monospace;">Loading terminal network…</div>
 </div>
 <style>@keyframes bootPulse { 0%,100%{ transform:scale(1); opacity:1; } 50%{ transform:scale(1.08); opacity:0.85; } }</style>
@@ -1739,7 +1739,7 @@ input[type="range"] {
         <div class="legend-item legend-filter" id="rigMajorToggle" onclick="toggleMajorOnly()"><div class="legend-dot" style="background:#e8c468;width:9px;height:9px;"></div>Major only</div>
         <div class="legend-item" style="opacity:0.7;margin-top:4px;font-size:9px;">Rigs/fields are always sized by production - bigger circle or heavier outline means more oil. This just hides everything below the top tier (rigs ≥500,000 bpd, fields ≥5M bbl/y) to declutter.</div>
       </div>
-      <div class="map-note" id="rigCoverageNote" style="position:absolute; bottom:16px; left:22px; z-index:5; max-width:360px; font-size:10.5px; line-height:1.5; color:var(--text-dim); background:rgba(10,21,18,.75); padding:9px 11px; border-radius:7px; border:1px solid var(--border);"></div>
+      <div class="map-note" id="rigCoverageNote" style="position:absolute; bottom:16px; left:22px; z-index:5; max-width:360px; font-size:10.5px; line-height:1.5; color:var(--text-dim); background:rgba(255,255,255,.92); padding:9px 11px; border-radius:7px; border:1px solid var(--border);"></div>
       <div class="terminal-popup" id="rig-popup" style="max-width:340px; max-height:calc(100vh - 60px); overflow-y:auto;">
         <button class="popup-close" onclick="closeRigPopup()">×</button>
         <div class="popup-header">
@@ -2702,7 +2702,7 @@ const GMAP_DARK_STYLE = [
   { featureType: "road", stylers: [{ visibility: "off" }] },
   { featureType: "poi", stylers: [{ visibility: "off" }] },
   { featureType: "transit", stylers: [{ visibility: "off" }] },
-  { featureType: "administrative.country", elementType: "geometry.stroke", stylers: [{ color: "#24362c" }] },
+  { featureType: "administrative.country", elementType: "geometry.stroke", stylers: [{ color: "#DFE5EC" }] },
 ];
 
 function initGoogleMap() {
@@ -3858,7 +3858,7 @@ function tbShipsWithPos() { return ships.filter(s => typeof s.lat === 'number' &
 function tbShipPopupHTML(s) {
   const speedTxt = (typeof s.sog === 'number') ? `${s.sog.toFixed(1)} kn` : '—';
   const dest = s.destination || s.last || '—';
-  return `<div style="font-family:var(--font-mono);min-width:170px;color:#e8f1ee;">
+  return `<div style="font-family:var(--font-mono);min-width:170px;color:#172B4D;">
       <b>${tbLegalEsc(s.name || '')}</b><br>
       <span style="color:#7d9388;">${tbLegalEsc(s.imo || '')}</span><br>
       Status: <span style="color:${s.status==='moving'?'#4fd1ff':'#8a9a94'};">${tbLegalEsc(s.status || '—')}</span> · ${tbLegalEsc(s.navStatus||'—')}<br>
@@ -4565,11 +4565,11 @@ function bmRender() {
 
   whenChartReady(function () {
     const mk = (id, cfg) => { if (bmCharts[id]) bmCharts[id].destroy(); const el = document.getElementById(id); if (el) bmCharts[id] = new Chart(el.getContext('2d'), cfg); };
-    const tick = { color: '#7d9388', font: { size: 9 } }, grid = { color: '#24362c' }, legend = { labels: { color: '#7d9388', font: { family: 'IBM Plex Mono', size: 9 }, boxWidth: 10 } };
+    const tick = { color: '#526173', font: { size: 9 } }, grid = { color: '#DFE5EC' }, legend = { labels: { color: '#526173', font: { family: 'IBM Plex Mono', size: 9 }, boxWidth: 10 } };
     const hbar = (labels, datasets, stacked, onClick) => ({ type: 'bar', data: { labels, datasets },
       options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: datasets.length > 1 ? legend : { display: false } },
         onClick: onClick || undefined,
-        scales: { x: { stacked, beginAtZero: true, ticks: tick, grid }, y: { stacked, ticks: { color: '#b9c7bf', font: { size: 9 } }, grid: { display: false } } } } });
+        scales: { x: { stacked, beginAtZero: true, ticks: tick, grid }, y: { stacked, ticks: { color: '#526173', font: { size: 9 } }, grid: { display: false } } } } });
     const G = Object.keys(BM_GRADES);
     mk('bmGradeChart', { type: 'doughnut', data: { labels: G.map(g => g + ' · ' + BM_GRADES[g].label), datasets: [{ data: G.map(g => +(gCap[g] / 1000).toFixed(1)), backgroundColor: G.map(g => BM_GRADES[g].color + 'cc'), borderColor: G.map(g => BM_GRADES[g].color), borderWidth: 1 }] },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: legend.labels }, tooltip: { callbacks: { label: c => c.label + ': ' + c.parsed.toLocaleString() + ' mb (' + G.map(g => gN[g])[c.dataIndex].toLocaleString() + ' facilities)' } } } } });
@@ -4611,7 +4611,7 @@ function bmRender() {
 // official refinery-wise monthly files (India: PPAC). Add a country = add its file to
 // the build script; the page lists whatever countries the JSON holds.
 const RT_BBL_PER_T = 7.33;
-const RT_COLORS = ['#e8c170', '#4fd1c5', '#d9a441', '#6fd98f', '#e05c4f', '#7d9388', '#a78bfa', '#f59e0b', '#60a5fa', '#f472b6', '#94a3b8', '#34d399'];
+const RT_COLORS = ['#e8c170', '#4fd1c5', '#d9a441', '#6fd98f', '#e05c4f', '#526173', '#a78bfa', '#f59e0b', '#60a5fa', '#f472b6', '#94a3b8', '#34d399'];
 const RT_MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 let rtData = null, rtCountry = null, rtPeriod = 'l12', rtShareChart = null, rtTrendChart = null;
 
@@ -4702,20 +4702,20 @@ function rtRender() {
       type: 'doughnut',
       data: { labels: cos.map(c => c[0]), datasets: [{ data: cos.map(c => +(c[1] / 1000).toFixed(2)), backgroundColor: cos.map(c => coColor[c[0]] + 'cc'), borderColor: cos.map(c => coColor[c[0]]), borderWidth: 1 }] },
       options: { responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { position: 'right', labels: { color: '#7d9388', font: { family: 'IBM Plex Mono', size: 9 }, boxWidth: 10 } },
+        plugins: { legend: { position: 'right', labels: { color: '#526173', font: { family: 'IBM Plex Mono', size: 9 }, boxWidth: 10 } },
                    tooltip: { callbacks: { label: c => c.label + ': ' + c.parsed.toLocaleString() + ' Mt (' + (c.parsed * 1000 / tot * 100).toFixed(1) + '%)' } } } }
     });
     if (rtTrendChart) rtTrendChart.destroy();
     const top = cos.slice(0, 3).map(c => c[0]);
-    const series = [{ label: 'All refineries', data: C.months.map((_, i) => +(C.refineries.reduce((s, r) => s + (r.kt[i] || 0), 0) / 1000).toFixed(2)), borderColor: '#e6ede9', borderWidth: 2 }]
+    const series = [{ label: 'All refineries', data: C.months.map((_, i) => +(C.refineries.reduce((s, r) => s + (r.kt[i] || 0), 0) / 1000).toFixed(2)), borderColor: '#172B4D', borderWidth: 2 }]
       .concat(top.map(co => ({ label: co, data: C.months.map((_, i) => +(C.refineries.filter(r => r.company === co).reduce((s, r) => s + (r.kt[i] || 0), 0) / 1000).toFixed(2)), borderColor: coColor[co], borderWidth: 1.5 })));
     rtTrendChart = new Chart(document.getElementById('projChart').getContext('2d'), {
       type: 'line',
       data: { labels: C.months.map(rtMonLabel), datasets: series.map(s => Object.assign({ backgroundColor: 'transparent', tension: 0.25, pointRadius: 0 }, s)) },
       options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-        plugins: { legend: { labels: { color: '#7d9388', font: { family: 'IBM Plex Mono', size: 9 }, boxWidth: 10 } } },
-        scales: { x: { ticks: { color: '#7d9388', font: { size: 9 }, maxTicksLimit: 10 }, grid: { color: '#24362c' } },
-                  y: { beginAtZero: true, ticks: { color: '#7d9388', font: { size: 9 } }, grid: { color: '#24362c' } } } }
+        plugins: { legend: { labels: { color: '#526173', font: { family: 'IBM Plex Mono', size: 9 }, boxWidth: 10 } } },
+        scales: { x: { ticks: { color: '#526173', font: { size: 9 }, maxTicksLimit: 10 }, grid: { color: '#DFE5EC' } },
+                  y: { beginAtZero: true, ticks: { color: '#526173', font: { size: 9 } }, grid: { color: '#DFE5EC' } } } }
     });
   });
 }
@@ -4823,7 +4823,7 @@ async function refreshVesselsNow() {
 const flows = []; // legacy: DataService.loadFlows() can still fill this from an optional endpoint; the page no longer uses it
 const OF_PRODUCTS = ['CRUDEOIL', 'LPG', 'NAPHTHA', 'GASOLINE', 'KEROSENE', 'GASDIES', 'RESFUEL', 'TOTPRODS'];
 const OF_MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const OF_Q_COLOR = { '1': '#6fd98f', '2': '#d9a441', '3': '#7d9388', '4': '#e05c4f' };
+const OF_Q_COLOR = { '1': '#6fd98f', '2': '#d9a441', '3': '#526173', '4': '#e05c4f' };
 let ofData = null, ofCountry = null, ofProduct = 'CRUDEOIL', ofPeriod = '24', ofCharts = {};
 
 function ofEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -4912,20 +4912,20 @@ function ofRender() {
   // quality strip: one cell per month for imports
   const qs = document.getElementById('ofQualityStrip');
   qs.innerHTML = '<div style="display:flex;gap:2px;flex-wrap:wrap;">' + idx.map(i => { const q = ofQ(cc, p, 'TOTIMPSB', i), v = at(imp, i);
-      return '<div title="' + ofMon(M[i]) + ': ' + (v == null ? 'not reported' : ofEsc(ofData.quality[q] || '')) + '" style="width:12px;height:22px;border-radius:2px;background:' + (v == null ? 'transparent;border:1px dashed var(--border)' : OF_Q_COLOR[q] || '#7d9388') + ';"></div>'; }).join('') + '</div>' +
+      return '<div title="' + ofMon(M[i]) + ': ' + (v == null ? 'not reported' : ofEsc(ofData.quality[q] || '')) + '" style="width:12px;height:22px;border-radius:2px;background:' + (v == null ? 'transparent;border:1px dashed var(--border)' : OF_Q_COLOR[q] || '#526173') + ';"></div>'; }).join('') + '</div>' +
     '<div style="font-size:10px;color:var(--text-dim);margin-top:10px;line-height:1.8;">' + ['1', '2', '3', '4'].map(q => '<span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + OF_Q_COLOR[q] + ';margin-right:5px;"></span>' + ofEsc(ofData.quality[q])).join(' &nbsp; ') +
     ' &nbsp; <span style="display:inline-block;width:9px;height:9px;border:1px dashed var(--border);margin-right:5px;"></span>Not reported</div>';
 
   whenChartReady(function () {
     const labels = idx.map(i => ofMon(M[i])), pick = s => idx.map(i => at(s, i));
-    const axis = { x: { ticks: { color: '#7d9388', font: { size: 9 }, maxTicksLimit: 12 }, grid: { color: '#24362c' } }, y: { beginAtZero: true, ticks: { color: '#7d9388', font: { size: 9 } }, grid: { color: '#24362c' } } };
-    const legend = { labels: { color: '#7d9388', font: { family: 'IBM Plex Mono', size: 9 }, boxWidth: 10 } };
+    const axis = { x: { ticks: { color: '#526173', font: { size: 9 }, maxTicksLimit: 12 }, grid: { color: '#DFE5EC' } }, y: { beginAtZero: true, ticks: { color: '#526173', font: { size: 9 } }, grid: { color: '#DFE5EC' } } };
+    const legend = { labels: { color: '#526173', font: { family: 'IBM Plex Mono', size: 9 }, boxWidth: 10 } };
     const mk = (id, cfg) => { if (ofCharts[id]) ofCharts[id].destroy(); ofCharts[id] = new Chart(document.getElementById(id).getContext('2d'), cfg); };
     const net = idx.map(i => (at(imp, i) == null || at(exp, i) == null) ? null : +(at(imp, i) - at(exp, i)).toFixed(1));
     mk('ofTradeChart', { type: 'bar', data: { labels, datasets: [
         { label: 'Imports', data: pick(imp), backgroundColor: 'rgba(111,217,143,0.55)', borderColor: '#6fd98f', borderWidth: 1, borderRadius: 2 },
         { label: 'Exports', data: pick(exp), backgroundColor: 'rgba(217,164,65,0.55)', borderColor: '#d9a441', borderWidth: 1, borderRadius: 2 },
-        { type: 'line', label: 'Net imports', data: net, borderColor: '#e6ede9', backgroundColor: 'transparent', borderWidth: 1.5, pointRadius: 0, tension: 0.25, spanGaps: false } ] },
+        { type: 'line', label: 'Net imports', data: net, borderColor: '#172B4D', backgroundColor: 'transparent', borderWidth: 1.5, pointRadius: 0, tension: 0.25, spanGaps: false } ] },
       options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend }, scales: { x: axis.x, y: Object.assign({}, axis.y, { beginAtZero: false }) } } });
     mk('ofBalChart', { type: 'line', data: { labels, datasets: [
         { label: ofData.flows[sF], data: pick(sup), borderColor: '#4fd1c5', backgroundColor: 'transparent', borderWidth: 2, pointRadius: 0, tension: 0.25 },
@@ -5044,10 +5044,10 @@ function ofDrawRanks() {
       if (ofCharts[id]) ofCharts[id].destroy();
       const el = document.getElementById(id); if (!el) return;
       ofCharts[id] = new Chart(el.getContext('2d'), { type: 'bar',
-        data: { labels: rows.map(r => ofName(r.cc)), datasets: [{ data: rows.map(r => +r[key].toFixed(1)), backgroundColor: rows.map(r => r.cc === ofCountry ? '#e6ede9' : color + '99'), borderColor: color, borderWidth: 1, borderRadius: 2 }] },
+        data: { labels: rows.map(r => ofName(r.cc)), datasets: [{ data: rows.map(r => +r[key].toFixed(1)), backgroundColor: rows.map(r => r.cc === ofCountry ? '#174A73' : color + '99'), borderColor: color, borderWidth: 1, borderRadius: 2 }] },
         options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ofFmt(c.parsed.x) + ' kb/d' } } },
           onClick: (e, els) => { if (els.length) ofSetCountry(rows[els[0].index].cc); },
-          scales: { x: { beginAtZero: true, ticks: { color: '#7d9388', font: { size: 9 } }, grid: { color: '#24362c' } }, y: { ticks: { color: '#b9c7bf', font: { size: 9 } }, grid: { display: false } } } } });
+          scales: { x: { beginAtZero: true, ticks: { color: '#526173', font: { size: 9 } }, grid: { color: '#DFE5EC' } }, y: { ticks: { color: '#526173', font: { size: 9 } }, grid: { display: false } } } } });
     };
     draw('ofImpRank', R.imp, 'i', '#6fd98f'); draw('ofExpRank', R.exp, 'e', '#d9a441');
   });
@@ -5961,8 +5961,8 @@ function drawTrendChartInto(canvasId, instKey, sel, labels, values) {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false } },
       scales: {
-        x: { ticks: { color:'#7d9388', font:{size:9}, maxTicksLimit:8, maxRotation:0 }, grid: { color:'#24362c' } },
-        y: { ticks: { color:'#7d9388', font:{size:9} }, grid: { color:'#24362c' } },
+        x: { ticks: { color:'#526173', font:{size:9}, maxTicksLimit:8, maxRotation:0 }, grid: { color:'#DFE5EC' } },
+        y: { ticks: { color:'#526173', font:{size:9} }, grid: { color:'#DFE5EC' } },
       },
     },
   });
@@ -6486,15 +6486,15 @@ loadScript(
    scoped selectors, so these rules are intentionally global). */
 .pac-container {
   background: var(--surface, #12201b) !important;
-  border: 1px solid var(--border, #24362c) !important;
+  border: 1px solid var(--border, #DFE5EC) !important;
   border-radius: 8px !important;
   font-family: var(--font-mono, monospace) !important;
   box-shadow: 0 8px 24px rgba(0,0,0,0.4) !important;
   margin-top: 4px;
 }
-.pac-item { color: #cfe0d8 !important; border-color: #24362c !important; font-size: 12px !important; padding: 8px 10px !important; }
+.pac-item { color: #cfe0d8 !important; border-color: #DFE5EC !important; font-size: 12px !important; padding: 8px 10px !important; }
 .pac-item:hover, .pac-item-selected { background: rgba(47,163,124,0.12) !important; }
-.pac-item-query { color: #eef4ef !important; }
+.pac-item-query { color: #172B4D !important; }
 .pac-matched { color: var(--accent2, #2fa37c) !important; }
 .pac-icon { filter: invert(0.8); }
 .admin-field input, .admin-field select, .admin-field textarea {
@@ -9302,7 +9302,7 @@ function initDashCharts() {
   regChartInst = new Chart(regCtx, {
     type:'line',
     data:{ labels:days, datasets:[{label:'Registrations', data:counts, borderColor:'#d9a441', backgroundColor:'rgba(217,164,65,0.06)', tension:0.4, fill:true, pointRadius:2}]},
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:'#7d9388',font:{size:8},maxRotation:0,maxTicksLimit:8},grid:{color:'#24362c'}}, y:{ticks:{color:'#7d9388',font:{size:8},precision:0},grid:{color:'#24362c'}} }}
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:'#526173',font:{size:8},maxRotation:0,maxTicksLimit:8},grid:{color:'#DFE5EC'}}, y:{ticks:{color:'#526173',font:{size:8},precision:0},grid:{color:'#DFE5EC'}} }}
   });
 
   // ── User Roles Breakdown (real) ──
@@ -9312,8 +9312,8 @@ function initDashCharts() {
   if (Object.keys(rc).length) {
     rolesChartInst = new Chart(rolesCtx, {
       type:'doughnut',
-      data:{ labels:Object.keys(rc), datasets:[{data:Object.values(rc), backgroundColor:['#e8c170cc','#2fa37ccc','#d9a441cc','#7d9388cc'], borderWidth:1, borderColor:['#e8c170','#2fa37c','#d9a441','#7d9388']}]},
-      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{position:'right',labels:{color:'#7d9388',font:{size:9},boxWidth:10}} }}
+      data:{ labels:Object.keys(rc), datasets:[{data:Object.values(rc), backgroundColor:['#e8c170cc','#2fa37ccc','#d9a441cc','#7d9388cc'], borderWidth:1, borderColor:['#e8c170','#2fa37c','#d9a441','#526173']}]},
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{position:'right',labels:{color:'#526173',font:{size:9},boxWidth:10}} }}
     });
   } else {
     rolesCtx.canvas.parentElement.innerHTML = '<div style="color:var(--text-dim);font-size:11px;text-align:center;padding-top:60px;">No users yet</div>';
@@ -10271,7 +10271,7 @@ function tbFieldPopupHTML(f) {
     row('Operator', f.op) + row('Owner(s)', f.owner) + row('Block(s)', f.block) +
     row('Latest oil production', f.oilprod ? f.oilprod + ' ' + (f.oilunit||'') + (f.oilyr ? ' ('+f.oilyr+')' : '') : '') +
     row('Reserves', f.reserves) +
-    `<div style="font-size:10px;color:#8fa8a0;margin-top:6px;">Data: Global Energy Monitor, Global Oil and Gas Extraction Tracker <a href="#" onclick="tbOpenCredits('GEM');return false;" style="color:#7ee0b8;">(CC BY 4.0)</a>` +
+    `<div style="font-size:10px;color:#5F6B7A;margin-top:6px;">Data: Global Energy Monitor, Global Oil and Gas Extraction Tracker <a href="#" onclick="tbOpenCredits('GEM');return false;" style="color:#7ee0b8;">(CC BY 4.0)</a>` +
     (f.wkt ? ` · outline: OGIM v3.0 <a href="#" onclick="tbOpenCredits('OGIM');return false;" style="color:#7ee0b8;">(CC BY 4.0)</a>` : '') + `</div>`;
 }
 function openFieldPopup(idx, lngLat) {
@@ -10336,10 +10336,10 @@ function buildRigLayers() {
       const p = e.features[0].properties;
       tbClosePopupsForNew();
       const _bp = new mapboxgl.Popup({ offset: 12 }).setLngLat(e.lngLat).setHTML(
-        `<div style="font-family:Inter,sans-serif;background:#0e1d19;color:#e8f1ee;padding:2px;">
+        `<div style="font-family:Inter,sans-serif;background:#FFFFFF;color:#172B4D;padding:2px;">
            <div style="font-size:14px;font-weight:600;">${p.n}</div>
            <div style="font-size:11px;color:#2fa37c;margin-bottom:6px;">Basin · real surveyed extent (OGIM v3.0)</div>
-           <div style="font-size:11.5px;color:#8fa8a0;">Country: ${p.c || '—'} · Rig-tracker fields: ${p.rigs || '—'}</div>
+           <div style="font-size:11.5px;color:#5F6B7A;">Country: ${p.c || '—'} · Rig-tracker fields: ${p.rigs || '—'}</div>
          </div>`
       ).addTo(rigMap);
       tbTrackRigPopup(_bp);
@@ -10352,10 +10352,10 @@ function buildRigLayers() {
       const p = e.features[0].properties;
       tbClosePopupsForNew();
       const _hp = new mapboxgl.Popup({ offset: 12 }).setLngLat(e.lngLat).setHTML(
-        `<div style="font-family:Inter,sans-serif;background:#0e1d19;color:#e8f1ee;padding:2px;">
+        `<div style="font-family:Inter,sans-serif;background:#FFFFFF;color:#172B4D;padding:2px;">
            <div style="font-size:14px;font-weight:600;">${p.n}</div>
            <div style="font-size:11px;color:#e0b87e;margin-bottom:6px;">Basin · DERIVED footprint (${p.kind || ('convex hull of ' + (p.pts || '?') + ' real field points')}) - not a surveyed boundary</div>
-           <div style="font-size:11.5px;color:#8fa8a0;">Country: ${p.c || '—'} · Rig-tracker fields: ${p.rigs || '—'}</div>
+           <div style="font-size:11.5px;color:#5F6B7A;">Country: ${p.c || '—'} · Rig-tracker fields: ${p.rigs || '—'}</div>
          </div>`
       ).addTo(rigMap);
       tbTrackRigPopup(_hp);
@@ -10844,7 +10844,7 @@ function tbMasterOpen(layerId, p, lngLat) {
     const derived = layerId === 'm-basin-hull-fill';
     tbMasterMapPopup(lngLat, '<div class="tbm-pop"><div class="pt">' + tbLegalEsc(p.n || '') + '</div><div class="pf" style="color:' + (derived ? '#e0b87e' : '#2fa37c') + ';">Basin · ' +
       (derived ? 'derived footprint (' + tbLegalEsc(p.kind || 'convex hull of field points') + '), not a surveyed boundary' : 'surveyed extent (OGIM v3.0, <a href="#" onclick="tbOpenCredits(\'OGIM\');return false;" style="color:#7ee0b8;">CC BY 4.0</a>)') +
-      '</div><div style="font-size:11.5px;color:#8fa8a0;">Country: ' + tbLegalEsc(p.c || '—') + ' · Rig-tracker fields: ' + (p.rigs || '—') + '</div></div>');
+      '</div><div style="font-size:11.5px;color:#5F6B7A;">Country: ' + tbLegalEsc(p.c || '—') + ' · Rig-tracker fields: ' + (p.rigs || '—') + '</div></div>');
   }
 }
 function tbMasterMapPopup(lngLat, html) {
