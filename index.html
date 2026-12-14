@@ -182,8 +182,28 @@ header > nav .nav-btn { border-radius: 0; }
 header > nav .nav-btn.active { color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); background: none; }
 .drawer-nav .nav-btn.active { background: var(--primary-soft); color: var(--accent); font-weight: 600; box-shadow: inset 2px 0 0 var(--accent); }
 :focus-visible { outline: 2px solid #174A73; outline-offset: 2px; }
-@media (max-width: 1560px) { .header-right .stat-pill { display: none; } }
-@media (max-width: 1360px) { header > nav .nav-btn { font-size: 13px; padding: 8px 6px; } .live-badge { display: none !important; } }
+header > nav { align-items: stretch; height: 100%; gap: 2px; }
+header > nav > .nav-btn, .nav-grp-btn { height: 100%; }
+.nav-group { position: relative; display: flex; }
+.nav-grp-btn { display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; color: var(--text-muted); font-family: var(--font-display);
+  font-size: 14px; font-weight: 500; padding: 0 10px; cursor: pointer; white-space: nowrap; box-shadow: inset 0 -2px 0 transparent;
+  transition: color .2s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow .2s cubic-bezier(0.165, 0.84, 0.44, 1); }
+.nav-grp-btn svg { transition: transform .2s cubic-bezier(0.165, 0.84, 0.44, 1); }
+.nav-grp-btn:hover, .nav-group.open .nav-grp-btn { color: var(--text); }
+.nav-group.open .nav-grp-btn svg { transform: rotate(180deg); }
+.nav-group.has-active .nav-grp-btn { color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+header > nav > .nav-btn { padding: 0 10px; }
+.nav-menu { display: none; position: absolute; top: 100%; left: 0; min-width: 200px; padding: 6px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; box-shadow: 0 12px 32px rgba(23,43,77,.14); z-index: 1100; }
+.nav-menu::before { content: ''; position: absolute; left: 0; right: 0; top: -8px; height: 8px; } /* hover bridge */
+.nav-group.open .nav-menu { display: block; }
+@media (hover: hover) and (pointer: fine) { .nav-group:hover .nav-menu { display: block; } }
+header > nav .nav-menu .nav-btn { display: block; width: 100%; text-align: left; padding: 9px 12px; border-radius: 8px; box-shadow: none; }
+header > nav .nav-menu .nav-btn.active { background: var(--primary-soft); color: var(--accent); font-weight: 600; box-shadow: none; }
+.drawer-group { font-size: 12px; font-weight: 500; color: var(--text-faint); padding: 12px 12px 4px; }
+.drawer-group:first-child { padding-top: 2px; }
+.drawer-sep { height: 1px; background: var(--border); margin: 8px 12px; }
+@media (max-width: 1100px) { .header-right .stat-pill { display: none; } .live-badge { display: none !important; } }
 
 .header-right {
   margin-left: auto;
@@ -1333,22 +1353,18 @@ input[type="range"] {
     <div class="logo-icon"><img src="logo.png" alt="Tank Bazaar"></div>
     TANK <span>BAZAAR</span>
   </div>
-  <nav>
-    <button class="nav-btn active" onclick="switchView('globe')">Globe</button>
-    <button class="nav-btn" onclick="switchView('map')">Map</button>
-    <button class="nav-btn" onclick="switchView('pipelines')">Pipelines</button>
-    <button class="nav-btn" onclick="switchView('rigs')">Rigs</button>
-    <button class="nav-btn" onclick="switchView('master')">Master map</button>
-    <button class="nav-btn" onclick="switchView('listings')">Listings</button>
-    <button class="nav-btn" onclick="switchView('benchmark')">Benchmark</button>
-    <button class="nav-btn" onclick="switchView('market')">Refining</button>
-    <button class="nav-btn" onclick="switchView('tracking')">Ship tracking</button>
-    <button class="nav-btn" onclick="switchView('flow')">Oil flows</button>
-    <button class="nav-btn" onclick="switchView('prices')">Prices</button>
-    <button class="nav-btn" onclick="switchView('companies')">Companies</button>
+  <nav aria-label="Sections">
+    <div class="nav-group" data-group="maps"><button class="nav-grp-btn" aria-haspopup="true" aria-expanded="false" onclick="tbNavGroupToggle(this,event)">Maps <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="nav-menu" role="menu"><button class="nav-btn active" data-view="globe" onclick="switchView('globe')">Globe</button><button class="nav-btn" data-view="map" onclick="switchView('map')">Map</button><button class="nav-btn" data-view="master" onclick="switchView('master')">Master map</button></div></div>
+    <div class="nav-group" data-group="assets"><button class="nav-grp-btn" aria-haspopup="true" aria-expanded="false" onclick="tbNavGroupToggle(this,event)">Assets <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="nav-menu" role="menu"><button class="nav-btn" data-view="pipelines" onclick="switchView('pipelines')">Pipelines</button><button class="nav-btn" data-view="rigs" onclick="switchView('rigs')">Rigs</button><button class="nav-btn" data-view="tracking" onclick="switchView('tracking')">Ship tracking</button></div></div>
+    <div class="nav-group" data-group="market"><button class="nav-grp-btn" aria-haspopup="true" aria-expanded="false" onclick="tbNavGroupToggle(this,event)">Market <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="nav-menu" role="menu"><button class="nav-btn" data-view="market" onclick="switchView('market')">Refining</button><button class="nav-btn" data-view="flow" onclick="switchView('flow')">Oil flows</button><button class="nav-btn" data-view="prices" onclick="switchView('prices')">Prices</button><button class="nav-btn" data-view="benchmark" onclick="switchView('benchmark')">Benchmark</button></div></div>
+    <button class="nav-btn" data-view="listings" onclick="switchView('listings')">Listings</button>
+    <button class="nav-btn" data-view="companies" onclick="switchView('companies')">Companies</button>
   </nav>
   <div class="header-right">
-    <div class="live-badge"><div class="live-dot"></div>LIVE AIS</div>
+    <div class="live-badge"><div class="live-dot"></div>Live AIS</div>
     <div class="stat-pill">Facilities: <strong id="pillFacilities">—</strong></div>
     <div class="stat-pill">Countries: <strong id="pillCountries">—</strong></div>
     <button class="admin-trigger-btn" onclick="showLoginGate()" id="signInBtn">Sign In</button>
@@ -1380,18 +1396,22 @@ input[type="range"] {
   <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
     <div class="drawer-nav">
-      <button class="nav-btn active" onclick="switchView('globe')">Globe</button>
-      <button class="nav-btn" onclick="switchView('map')">Map</button>
-      <button class="nav-btn" onclick="switchView('pipelines')">Pipelines</button>
-      <button class="nav-btn" onclick="switchView('rigs')">Rigs</button>
-      <button class="nav-btn" onclick="switchView('master')">Master map</button>
-      <button class="nav-btn" onclick="switchView('listings')">Listings</button>
-      <button class="nav-btn" onclick="switchView('benchmark')">Benchmark</button>
-      <button class="nav-btn" onclick="switchView('market')">Refining</button>
-      <button class="nav-btn" onclick="switchView('tracking')">Ship tracking</button>
-      <button class="nav-btn" onclick="switchView('flow')">Oil flows</button>
-      <button class="nav-btn" onclick="switchView('prices')">Prices</button>
-      <button class="nav-btn" onclick="switchView('companies')">Companies</button>
+      <div class="drawer-group">Maps</div>
+      <button class="nav-btn active" data-view="globe" onclick="switchView('globe')">Globe</button>
+      <button class="nav-btn" data-view="map" onclick="switchView('map')">Map</button>
+      <button class="nav-btn" data-view="master" onclick="switchView('master')">Master map</button>
+      <div class="drawer-group">Assets</div>
+      <button class="nav-btn" data-view="pipelines" onclick="switchView('pipelines')">Pipelines</button>
+      <button class="nav-btn" data-view="rigs" onclick="switchView('rigs')">Rigs</button>
+      <button class="nav-btn" data-view="tracking" onclick="switchView('tracking')">Ship tracking</button>
+      <div class="drawer-group">Market</div>
+      <button class="nav-btn" data-view="market" onclick="switchView('market')">Refining</button>
+      <button class="nav-btn" data-view="flow" onclick="switchView('flow')">Oil flows</button>
+      <button class="nav-btn" data-view="prices" onclick="switchView('prices')">Prices</button>
+      <button class="nav-btn" data-view="benchmark" onclick="switchView('benchmark')">Benchmark</button>
+      <div class="drawer-sep"></div>
+      <button class="nav-btn" data-view="listings" onclick="switchView('listings')">Listings</button>
+      <button class="nav-btn" data-view="companies" onclick="switchView('companies')">Companies</button>
     </div>
     <div id="sidebar-enrich-view" style="display:none;"><!-- the account panel is mounted here by tbMountAuthPanel(); other content can be added later --></div>
     <div id="sidebar-facilities-view">
@@ -5108,8 +5128,8 @@ function switchView(view, _fromRoute) {
 
   // Highlight the matching nav button in BOTH the header nav and the drawer nav.
   const idx = VIEW_ORDER.indexOf(view);
-  document.querySelectorAll('header > nav .nav-btn').forEach((b,i)=>b.classList.toggle('active', i===idx));
-  document.querySelectorAll('.drawer-nav .nav-btn').forEach((b,i)=>b.classList.toggle('active', i===idx));
+  document.querySelectorAll('header > nav .nav-btn, .drawer-nav .nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.view===view));
+  document.querySelectorAll('header > nav .nav-group').forEach(g=>{ g.classList.toggle('has-active', !!g.querySelector('.nav-btn.active')); tbNavGroupClose(g); });
 
   if (view === 'globe') { setTimeout(()=>{ if (typeof onGlobeShown==='function') onGlobeShown(); }, 60); }
   if (view === 'map') { setTimeout(mapResize,100); }
@@ -5128,6 +5148,17 @@ function switchView(view, _fromRoute) {
   if (!_fromRoute && _tbRouterReady) tbSetHash(_tbCurrentViewHash, 'push'); // every view gets its own URL
   closeDrawer();
 }
+
+// ─── GROUPED HEADER NAVIGATION ───────────────────────────────────
+function tbNavGroupClose(g) { g.classList.remove('open'); const b = g.querySelector('.nav-grp-btn'); if (b) b.setAttribute('aria-expanded', 'false'); }
+function tbNavGroupToggle(btn, evt) {
+  if (evt) evt.stopPropagation();
+  const g = btn.parentElement, open = !g.classList.contains('open');
+  document.querySelectorAll('header > nav .nav-group').forEach(tbNavGroupClose);
+  if (open) { g.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); const first = g.querySelector('.nav-menu .nav-btn'); if (first && evt && evt.detail === 0) first.focus(); }
+}
+document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('header > nav .nav-group')) document.querySelectorAll('header > nav .nav-group.open').forEach(tbNavGroupClose); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('header > nav .nav-group.open').forEach(function (g) { tbNavGroupClose(g); const b = g.querySelector('.nav-grp-btn'); if (b) b.focus(); }); });
 
 // ─── MOBILE DRAWER ───────────────────────────────────────────────
 // Mobile account overflow menu (⋮) — shows/hides the Profile/Admin/Logout
