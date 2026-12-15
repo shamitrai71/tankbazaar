@@ -550,11 +550,17 @@ PROCESS_LABEL = {
     'offshore-production': ('offshore production facility', 'offshore production facilities'),
 }
 TYPE_MAP = {'port': 'port-terminal', 'inland': 'inland-terminal', 'floating': 'floating-facility', 'pipeline': 'pipeline',
-            'registered': 'registered-office', 'field': 'oil-gas-field', 'rig': 'rig'}
+            'registered': 'registered-office', 'field': 'oil-gas-field', 'rig': 'rig',
+            'head-office': 'head-office', 'regional-office': 'regional-office', 'branch-office': 'branch-office',
+            'r&d-centre': 'r&d-centre'}
 # Fields and rigs (decided 3 Dec 2026) are company locations in Tankonomics, like terminals and pipelines.
 # Office locations (decided 25 Nov 2026): hqCity is the head office; a registered office in another city or
 # country is exported as its own location, city and country only (no coordinates are invented).
-OFFICE_TYPES = ('registered-office',)
+# Company offices (decided 15 Dec 2026): offices of process-industry operators (first IndianOil) are kept on the
+# company record in TankBazaar as locations of kind 'office' with a type from the shared TWI list (head-office,
+# regional-office, branch-office, r&d-centre), name, address, city, state and country from the company's own website.
+# No coordinates are invented: lat/lng stay null until a sourced position or place ID is added.
+OFFICE_TYPES = ('registered-office', 'head-office', 'regional-office', 'branch-office', 'r&d-centre')
 # Category for companies that own or operate a pipeline (added 22 Nov 2026 with pipeline locations).
 PIPELINE_CATEGORY = 'pipelines'
 PIPE_LABEL = ('pipeline', 'pipelines')

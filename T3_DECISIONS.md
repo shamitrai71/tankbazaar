@@ -3,7 +3,7 @@
 The single record of cross-app decisions for the three T3 apps. The same file
 sits at the root of all three repos; when it changes, copy it to all three.
 
-- **Last updated:** 13 Dec 2026.
+- **Last updated:** 15 Dec 2026.
 - **Status words:**
   - **Decided** means Shamit decided it.
   - **Proposed** means a design waiting for review.
@@ -322,7 +322,7 @@ Tankonomics.
   locations linked to TankBazaar (`tankbazaar.com/#terminal-N`). They are not
   added to TankWorldIndia.
 - **Offices and branches of process-industry companies** (operators such as
-  IOCL) are added from Tankonomics, not from TankWorldIndia or TankBazaar.
+  IOCL) are added from Tankonomics, not from TankWorldIndia or TankBazaar. *Changed 15 Dec 2026: TankBazaar now holds these offices on the company record and exports them in the merge (see §13, "Company offices").*
 - **Location fields** in TankWorldIndia: `id`, `type`, `name`, `address`, `city`,
   `state`, `country`, `lat`, `lng`, `placeId`, `sourceUrl`, `sourceDate`. Types:
   `head-office`, `registered-office`, `plant`, `regional-office`,
@@ -879,6 +879,35 @@ TWI export (validation report first, rehearsed on `tankonomics-staging`).
   slugs (legacy location types done 28 Nov 2026; the admin action that
   empties company data was built and extended on 27 Nov 2026).
 
+### Company offices (decided 15 Dec 2026)
+
+- Offices of process-industry operators are kept in TankBazaar on the company
+  record and exported in the merge as company locations, because Tankonomics
+  needs them as locations (jobs, contacts). This replaces the §10 rule that
+  such offices are added from Tankonomics.
+- Stored in `companies/CO#####.locations[]` as `kind: "office"` with `type`
+  from the shared TWI list (`head-office`, `regional-office`, `branch-office`,
+  `r&d-centre`), `name`, `address`, `city`, `state`, `country`, `sourceUrl`,
+  `sourceDate`. The registered office keeps `kind: "registered"` and now
+  carries its name, address and state too.
+- Export: `tb-{CO#####}-of{n}` ids (registered office stays `tb-{CO#####}-ro`);
+  address, city, state and country are public; the source URL and date go to
+  the private export. No coordinates are invented: `lat`/`lng` stay null and
+  the location check skips coordinates for all office types until a sourced
+  position or place ID is added.
+- Source: the company's own website only (for IndianOil, iocl.com/our-locations
+  and iocl.com/pages/BusinessEnquiry). No people's names are stored.
+- `hqCity` follows the head office: IndianOil's corporate office is in New
+  Delhi, so `hqCity` is New Delhi and Mumbai is the registered office.
+- Tankonomics must accept the `regional-office`, `branch-office` and
+  `r&d-centre` location types (it already has `head-office` and
+  `registered-office`).
+- First company: IndianOil (V666), 30 locations: head office, registered
+  office, 2 division head offices (Refineries, Pipelines), 5 pipeline region
+  offices, 4 marketing region offices (Eastern and Southern shared with the
+  West Bengal and Tamil Nadu state offices), R&D centre, 2 business offices
+  and 14 state offices.
+
 ## 14. Releases and costs — Decided
 
 - **TWI release order:** push and deploy the hosting build first, then publish
@@ -1110,3 +1139,7 @@ may be public (needed for Google); minimum description length.
 - **13 Dec 2026:** §15 proposed job post changes from the Postajob review:
   structured salary, a job lifecycle with expiry, checks before going live,
   apply link, languages, and Google job search markup. Awaiting approval.
+- **15 Dec 2026:** §13 company offices decided: process-industry operators'
+  offices are held in TankBazaar and exported as office locations
+  (`tb-CO#####-of{n}`); IndianOil first (30 locations, head office New Delhi);
+  §10 note updated.

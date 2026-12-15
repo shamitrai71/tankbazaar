@@ -196,12 +196,30 @@ def build(terms, comps, rp, retired, now, pipes=(), fields=()):
             if F.city_key(l['city']) == hqn and rcc == cc:
                 continue
             rcity = l['city'].title() if l['city'].isupper() else l['city']
+            lid = f"tb-{c['id']}-ro" + (f"{i + 1}" if i else '')
             locs.append({
-                'id': f"tb-{c['id']}-ro" + (f"{i + 1}" if i else ''), 'role': '', 'type': 'registered-office',
-                'name': 'Registered office', 'address': '', 'city': rcity, 'state': l.get('region', '') or '',
+                'id': lid, 'role': '', 'type': 'registered-office',
+                'name': l.get('name') or 'Registered office', 'address': l.get('address', '') or '', 'city': rcity,
+                'state': l.get('state', '') or l.get('region', '') or '',
                 'countryCode': rcc, 'country': F.country_name(rcc), 'lat': None, 'lng': None,
                 'googlePlaceId': '', 'facilityClass': [], 'processType': [], 'primaryClass': '', 'externalUrl': '',
             })
+            if l.get('sourceUrl'):
+                plocs[lid] = {'sourceUrl': l['sourceUrl'], 'sourceDate': l.get('sourceDate', '')}
+        # Company offices (decided 15 Dec 2026): head, regional and branch offices and R&D centres from the
+        # company's own website. City, state, address and country only; no coordinates are invented.
+        for i, l in enumerate(x for x in c.get('locations', []) if x.get('kind') == 'office' and x.get('city')):
+            ocode = F.country_code(l.get('country')) or cc
+            lid = f"tb-{c['id']}-of{i + 1}"
+            locs.append({
+                'id': lid, 'role': '', 'type': F.TYPE_MAP.get(l.get('type'), 'branch-office'),
+                'name': l.get('name', '') or '', 'address': l.get('address', '') or '', 'city': l['city'],
+                'state': l.get('state', '') or '', 'countryCode': ocode, 'country': F.country_name(ocode),
+                'lat': l.get('lat'), 'lng': l.get('lng'), 'googlePlaceId': l.get('placeId', '') or '',
+                'facilityClass': [], 'processType': [], 'primaryClass': '', 'externalUrl': '',
+            })
+            if l.get('sourceUrl'):
+                plocs[lid] = {'sourceUrl': l['sourceUrl'], 'sourceDate': l.get('sourceDate', '')}
         rel = c.get('parentRelationship') or ('joint-venture' if c.get('kind') == 'joint venture' else 'subsidiary')
         public.append({
             'slug': slug, 'name': c['name'], 'tbCompanyId': c['id'], 'sources': ['TankBazaar'],
@@ -258,7 +276,7 @@ def check(public, private):
             loc_total += 1
             if PUBLIC_FORBIDDEN & set(l.keys()):
                 fails['noRegistrationFields'].append(s + '/' + l.get('id', '?'))
-            if not re.match(r'^tb-(\d+|PL\d{5}|CO\d{5}-ro\d*|F[A-Za-z0-9_-]+)$', l.get('id', '')):
+            if not re.match(r'^tb-(\d+|PL\d{5}|CO\d{5}-ro\d*|CO\d{5}-of\d+|F[A-Za-z0-9_-]+)$', l.get('id', '')):
                 fails['locationId'].append(s + '/' + str(l.get('id')))
             if l.get('type') not in F.TYPE_MAP.values():
                 fails['locationType'].append(l.get('id'))
@@ -281,6 +299,7 @@ def check(public, private):
         'pipelineLocations': sum(1 for c in public for l in c['locations'] if l.get('type') == 'pipeline'),
         'fieldLocations': sum(1 for c in public for l in c['locations'] if l.get('type') == 'oil-gas-field'),
         'registeredOfficeLocations': sum(1 for c in public for l in c['locations'] if l.get('type') == 'registered-office'),
+        'officeLocations': sum(1 for c in public for l in c['locations'] if l.get('type') in F.OFFICE_TYPES and l.get('type') != 'registered-office'),
     }
     return report, fails
 
