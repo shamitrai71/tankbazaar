@@ -192,9 +192,9 @@ def build(terms, comps, rp, retired, now, pipes=(), fields=()):
             })
         hqn = F.city_key(hq)
         for i, l in enumerate(x for x in c.get('locations', []) if x.get('kind') == 'registered' and x.get('city')):
+            # Registered office is always exported (rule of 15-16 Dec 2026): the address is the registrar's
+            # (GLEIF/LEI, MCA, Companies House ...), whether or not the head office is in the same city.
             rcc = F.country_code(l.get('country')) or cc
-            if F.city_key(l['city']) == hqn and rcc == cc:
-                continue
             rcity = l['city'].title() if l['city'].isupper() else l['city']
             lid = f"tb-{c['id']}-ro" + (f"{i + 1}" if i else '')
             locs.append({
@@ -205,7 +205,8 @@ def build(terms, comps, rp, retired, now, pipes=(), fields=()):
                 'googlePlaceId': '', 'facilityClass': [], 'processType': [], 'primaryClass': '', 'externalUrl': '',
             })
             if l.get('sourceUrl'):
-                plocs[lid] = {'sourceUrl': l['sourceUrl'], 'sourceDate': l.get('sourceDate', '')}
+                plocs[lid] = {'sourceUrl': l['sourceUrl'], 'sourceDate': l.get('sourceDate', ''),
+                              'sourceNote': l.get('sourceNote', '')}
         # Company offices (decided 15 Dec 2026): head, regional and branch offices and R&D centres from the
         # company's own website. City, state, address and country only; no coordinates are invented.
         for i, l in enumerate(x for x in c.get('locations', []) if x.get('kind') == 'office' and x.get('city')):

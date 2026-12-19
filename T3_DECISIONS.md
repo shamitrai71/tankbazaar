@@ -907,6 +907,62 @@ TWI export (validation report first, rehearsed on `tankonomics-staging`).
   offices, 4 marketing region offices (Eastern and Southern shared with the
   West Bengal and Tamil Nadu state offices), R&D centre, 2 business offices
   and 14 state offices.
+- BPCL and HPCL (V667): 26 and 19 office locations from bharatpetroleum.in
+  and hindustanpetroleum.com (head office, business, regional or zonal
+  offices, state offices and R&D centres). Their registered office is in the
+  head-office city, so it is not exported separately; the head-office
+  location carries the address.
+- ONGC, Oil India, MRPL, HMEL, NRL, CPCL and HRRL (V668): 26, 9, 4, 6, 2,
+  1 and 1 offices from their own websites. Plants, refineries and field
+  installations stay facilities and are not added as offices. Head office
+  follows each company's own site: Oil India New Delhi (World Trade Centre,
+  Nauroji Nagar), HMEL Noida; CPCL's city is written Chennai.
+- **Address sources (decided 15 Dec 2026).** A registered office always
+  carries the address shown by the registrar (GLEIF/LEI, MCA, Companies House
+  and the like), as the registrar writes it, with only case and spacing
+  tidied. The head office may be the same as the registered office or not;
+  without other research it takes the LEI head-office address. Branch,
+  regional and other offices are researched (company website first). The
+  registered-office address is public; registration numbers stay private.
+- First full Indian round (V669): registrar addresses for 113 of the 133
+  Indian companies, including the ten oil companies above (their earlier
+  website-based registered addresses replaced); the other 20 have no LEI
+  address yet and keep their city only.
+- **All companies (V670, 16 Dec 2026).** Registered offices for 1,664
+  companies worldwide now carry the registered (legal) address from their LEI
+  record, read from GLEIF on 16 Dec 2026; a native-script address is replaced
+  by the registrar's own English or transliterated version where GLEIF holds
+  one. Registered cities follow the registrar (68 corrected). Where the LEI
+  head-office address differs and no researched head office exists, it is
+  added as the head office. Lapsed LEIs are used but noted in the private
+  source. The merge export now always writes the registered office, also when
+  it is in the head-office city. Companies without an LEI keep their city
+  until a registrar lookup (MCA, Companies House, national registers) is done;
+  addresses from websites, EDGAR, mailing addresses on state tax records or
+  commercial databases are not used for registered offices.
+- **US state registrations (V671, 16 Dec 2026).** A US state's business
+  registry counts as a registrar. For 33 US companies with no LEI address the
+  registered office is the registered agent and office filed with the Texas
+  Secretary of State, read from the Texas Comptroller franchise-tax record
+  (which shows it separately from the mailing address). For a company formed
+  in another state (28 of them) this is its registered office in Texas, named
+  "Registered office in Texas", and the note says the home-state office is not
+  yet looked up. Agent companies are kept ("c/o ..."); agents who are
+  individuals are not named, and an individual's residential address is not
+  used. Taxpayer and file numbers stay private; the public source link is the
+  Comptroller search page. SEC EDGAR is not a registrar source: it gives
+  business and mailing addresses only.
+- **Blank rather than wrong (V672, 16 Dec 2026).** The registered office is
+  left blank (no address and no city) unless a registrar gave it; TB never
+  fills it from a website, a listing, EDGAR or the head-office city (770
+  city-only registered offices removed). A researched address (company
+  website, public listings, OGIM, SEC EDGAR business address) is kept as the
+  head office instead, when it has a street or box number and is in the TB
+  head-office city (256 added). Addresses already on file from a registrar
+  (INSEE SIRENE, Companies House, ACRA, Corporations Canada, Receita Federal)
+  became registered offices (43). Old "TankBazaar record" addresses, mixed
+  registry/agent texts, local-script-only and city-only addresses were not
+  used and are listed for review.
 
 ## 14. Releases and costs — Decided
 
@@ -1143,3 +1199,16 @@ may be public (needed for Google); minimum description length.
   offices are held in TankBazaar and exported as office locations
   (`tb-CO#####-of{n}`); IndianOil first (30 locations, head office New Delhi);
   §10 note updated.
+- **15 Dec 2026 (later):** §13 company offices added for BPCL (26) and HPCL
+  (19) from their own websites.
+- **15 Dec 2026 (evening):** §13 company offices added for ONGC, Oil India,
+  MRPL, HMEL, NRL, CPCL and HRRL (49 offices).
+- **15 Dec 2026 (night):** §13 address sources decided (registered office from
+  the registrar; head office same or researched; other offices researched);
+  Indian companies round (V669).
+- **16 Dec 2026:** §13 registered offices from GLEIF for 1,664 companies
+  (V670); export always writes the registered office.
+- **16 Dec 2026 (later):** §13 US state registrations count as registrar
+  data; Texas registered offices for 33 companies (V671); EDGAR not used.
+- **16 Dec 2026 (afternoon):** §13 registered office blank unless from a
+  registrar; researched addresses kept as head offices (V672).

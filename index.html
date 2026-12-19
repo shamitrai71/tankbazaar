@@ -1814,7 +1814,7 @@ input[type="range"] {
         <div class="popup-location" id="p-vc" style="display:none;font-size:11px;margin-top:3px;"></div>
       </div>
       <div class="popup-stats">
-        <div class="popup-stat"><div class="popup-stat-label">Capacity</div><div class="popup-stat-value" id="p-cap"></div></div>
+        <div class="popup-stat"><div class="popup-stat-label" id="p-cap-label">Capacity</div><div class="popup-stat-value" id="p-cap"></div></div>
         <div class="popup-stat"><div class="popup-stat-label">Tanks</div><div class="popup-stat-value" id="p-tanks"></div></div>
         <div class="popup-stat"><div class="popup-stat-label">Berths</div><div class="popup-stat-value" id="p-berths"></div></div>
         <div class="popup-stat"><div class="popup-stat-label">Occupancy</div><div class="popup-stat-value" id="p-occ"></div></div>
@@ -2838,7 +2838,7 @@ function terminalToFeature(t) {
   if (categoryVisible[facilityCategory(t)] === false) return null;
   return {
     type: 'Feature',
-    properties: { id: t.id, color: getTypeColor(t), size: getMarkerSize(t.cap), cap: Number(t.cap) || 0 },
+    properties: { id: t.id, color: getTypeColor(t), size: tbMarkerSizeFor(t), cap: Number(t.cap) || 0 },
     geometry: { type: 'Point', coordinates: [t.lng, t.lat] },
   };
 }
@@ -3204,6 +3204,41 @@ function getMarkerSize(cap) {
   return 7;
 }
 
+// 19 Dec 2026 rule: refineries and process plants on land hold no storage record (their tanks are captive).
+// Refineries show throughput in two sets: published and validated (thruPub, thruPubSrc) and a b/d value
+// (thruBpd), marked derived (thruBpdDerived, thruBpdBasis) when converted from tonnes. Storage is for storage facilities only.
+function tbIsLandProcess(t) {
+  const pt = (t && t.processType) || [];
+  return !!t && t.primaryClass === 'process' && !t.floatingType && t.type !== 'floating' && !(pt.length && pt.every(function (p) { return p === 'offshore-production'; }));
+}
+function tbIsRefinery(t) { return !!t && ((t.processType || []).indexOf('refineries') >= 0); }
+function tbBpdText(t) {
+  if (!t || !(+t.thruBpd > 0)) return '';
+  return (t.thruBpdDerived ? '\u2248' : '') + Math.round(+t.thruBpd).toLocaleString('en') + ' b/d' + (t.thruBpdDerived ? ' (derived)' : '');
+}
+function tbCapacityStat(t) {
+  if (tbIsLandProcess(t)) return tbIsRefinery(t) ? { label: 'Refining capacity', value: tbBpdText(t) || 'Not published' } : { label: 'Capacity', value: '\u2014' };
+  return { label: 'Storage capacity', value: +t.cap > 0 ? (t.cap / 1000).toFixed(1) + ' million bbl' : 'Not published' };
+}
+function tbCapacityShort(t) {
+  if (tbIsLandProcess(t)) return +t.thruBpd > 0 ? Math.round(t.thruBpd / 1000).toLocaleString('en') + 'k b/d' + (t.thruBpdDerived ? '*' : '') : '\u2014';
+  return +t.cap > 0 ? (t.cap / 1000).toFixed(1) + 'M bbl' : '\u2014';
+}
+function tbMarkerSizeFor(t) {
+  if (tbIsLandProcess(t)) { const b = +t.thruBpd || 0; return b > 400000 ? 18 : b > 200000 ? 14 : b > 100000 ? 10 : 7; }
+  return getMarkerSize(+t.cap || 0);
+}
+function tbThroughputHtml(t) {
+  if (!t || !tbIsRefinery(t) || !(t.thruPub || +t.thruBpd > 0)) return '';
+  const e = tbLegalEsc, rows = [];
+  const add = function (k, v) { if (v) rows.push('<div><span style="color:var(--text-dim);">' + k + ':</span> ' + v + '</div>'); };
+  add('Published', e(t.thruPub || ''));
+  add('In barrels per day', e(tbBpdText(t)));
+  if (t.thruBpdDerived && t.thruBpdBasis) add('How derived', e(t.thruBpdBasis));
+  if (t.thruPubSrc) rows.push('<div style="font-size:10.5px;color:var(--text-dim);margin-top:4px;">Source: ' + e(t.thruPubSrc) + '</div>');
+  return rows.join('');
+}
+
 function addMarker(t) {
   if (categoryVisible[facilityCategory(t)] === false) return;
   if (usingMapbox) { refreshMapboxSource(); return; }
@@ -3472,7 +3507,7 @@ function renderPopup(t) {
     else if (pa === 'grid') { posEl.textContent = '\u25CC Approximate location \u2014 accurate to roughly 1\u201310 km; exact site not yet verified'; posEl.style.display = 'block'; }
     else { posEl.textContent = ''; posEl.style.display = 'none'; }
   }
-  document.getElementById('p-cap').textContent = `${(t.cap/1000).toFixed(1)} million bbl`;
+  { const cs = tbCapacityStat(t); document.getElementById('p-cap').textContent = cs.value; const cl = document.getElementById('p-cap-label'); if (cl) cl.textContent = cs.label; }
   document.getElementById('p-tanks').textContent = t.tanks != null && t.tanks !== '' ? t.tanks : '—';
   document.getElementById('p-berths').textContent = t.berths != null && t.berths !== '' ? t.berths : '—';
   document.getElementById('p-occ').textContent = t.occ || '—';
@@ -4187,7 +4222,7 @@ function viewFull() {
   const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
   set('fs-name', t.name);
   document.getElementById('fs-loc').innerHTML = `${t.city}, ${t.country} · <span style="color:${ty.color};">● ${ty.short}</span> · ${t.op ? 'operated by ' + t.op : (tbOwnerOf(t) ? 'owned by ' + tbOwnerOf(t) : '')}`;
-  set('fs-cap', `${(t.cap/1000).toFixed(1)} million bbl`);
+  { const cs = tbCapacityStat(t); set('fs-cap', cs.value); set('fs-cap-label', cs.label); }
   set('fs-occ', t.occ || '—');
   set('fs-tanks', t.tanks != null ? t.tanks : '—');
   set('fs-berths', t.berths != null ? t.berths : '—');
@@ -4219,6 +4254,8 @@ function viewFull() {
 
   const lw = document.getElementById('fs-legal-wrap'), lh = tbLegalHtml(t, true);
   if (lw) { lw.style.display = lh ? '' : 'none'; document.getElementById('fs-legal').innerHTML = lh; }
+  const tw = document.getElementById('fs-thru-wrap'), th = tbThroughputHtml(t);
+  if (tw) { tw.style.display = th ? '' : 'none'; document.getElementById('fs-thru').innerHTML = th; }
   const sw = document.getElementById('fs-site-wrap'), sh = tbSiteFactsHtml(t);
   if (sw) { sw.style.display = sh ? '' : 'none'; document.getElementById('fs-site').innerHTML = sh; }
   const nw = document.getElementById('fs-lng-wrap'), nh = tbLngHtml(t);
@@ -4455,7 +4492,7 @@ function filteredTerminals() {
       if (!countries.includes(t.country)) return false;
     }
     // Min capacity
-    if (t.cap < minCap) return false;
+    if (minCap > 0 && !tbIsLandProcess(t) && t.cap < minCap) return false;
     // Products — keep terminals that stock at least one selected product.
     // (If all tags are active, don't filter — everything passes.)
     if (prods.length > 0 && prods.length < allProdTags) {
@@ -6804,7 +6841,7 @@ loadScript(
     <p style="color:var(--text-muted);font-size:12px;margin:4px 0 16px;" id="fs-loc">—</p>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
-      <div class="fs-stat"><div class="fs-stat-label">Storage Capacity</div><div class="fs-stat-val" id="fs-cap">—</div></div>
+      <div class="fs-stat"><div class="fs-stat-label" id="fs-cap-label">Storage Capacity</div><div class="fs-stat-val" id="fs-cap">—</div></div>
       <div class="fs-stat"><div class="fs-stat-label">Berth Occupancy</div><div class="fs-stat-val" id="fs-occ">—</div></div>
       <div class="fs-stat"><div class="fs-stat-label">Tanks</div><div class="fs-stat-val" id="fs-tanks">—</div></div>
       <div class="fs-stat"><div class="fs-stat-label">Berths</div><div class="fs-stat-val" id="fs-berths">—</div></div>
@@ -6836,6 +6873,11 @@ loadScript(
       <div class="fs-section-label">Legal entity</div>
       <div id="fs-legal" style="font-size:12px;color:var(--text-muted);margin-bottom:16px;line-height:1.6;"></div>
     </div>
+
+      <div id="fs-thru-wrap" style="display:none;">
+        <div class="fs-section-label">Refining capacity</div>
+        <div id="fs-thru" style="font-size:12px;color:var(--text-muted);margin-bottom:16px;line-height:1.6;"></div>
+      </div>
 
       <div id="fs-site-wrap" style="display:none;">
         <div class="fs-section-label">Operator website facts</div>
@@ -7338,7 +7380,7 @@ loadScript(
             <button class="btn-admin primary" onclick="adminNav('addterminal', null)">+ Add Terminal</button></span>
           </div>
           <table class="admin-table"><thead><tr>
-            <th>Terminal</th><th>Country</th><th>Type</th><th>Capacity (kbd)</th><th>Tanks</th><th>Berths</th><th>Operator</th><th>Products</th><th>Actions</th>
+            <th>Terminal</th><th>Country</th><th>Type</th><th>Capacity</th><th>Tanks</th><th>Berths</th><th>Operator</th><th>Products</th><th>Actions</th>
           </tr></thead><tbody id="termDataTbody"></tbody></table>
         </div>
       </div>
@@ -9025,7 +9067,7 @@ function renderTerminalDataTable() {
       <td class="cell-name">${t.name}</td>
       <td>${t.country}</td>
       <td><span style="color:${getTypeColor(t)};font-size:9px;white-space:nowrap;">● ${TERMINAL_TYPES[terminalType(t)].short}</span></td>
-      <td class="cell-accent">${(t.cap/1000).toFixed(1)}M</td>
+      <td class="cell-accent">${tbCapacityShort(t)}</td>
       <td>${t.tanks ?? '—'}</td>
       <td>${t.berths ?? '—'}</td>
       <td>${t.op || tbOwnerOf(t)}</td>
@@ -10739,7 +10781,7 @@ function tbTermGroup(t) {
 function tbMasterTerminalGeoJSON() {
   return { type: 'FeatureCollection', features: (terminals || []).filter(function (t) { return isFinite(t.lat) && isFinite(t.lng); }).map(function (t) {
     return { type: 'Feature', geometry: { type: 'Point', coordinates: [t.lng, t.lat] },
-      properties: { id: t.id, color: getTypeColor(t), size: getMarkerSize(t.cap), grp: tbTermGroup(t), approx: (t.posAcc === 'town' || t.posAcc === 'grid') ? 1 : 0, sg: t.segment || '', sg2: t.segmentSecondary || '' } };
+      properties: { id: t.id, color: getTypeColor(t), size: tbMarkerSizeFor(t), grp: tbTermGroup(t), approx: (t.posAcc === 'town' || t.posAcc === 'grid') ? 1 : 0, sg: t.segment || '', sg2: t.segmentSecondary || '' } };
   }) };
 }
 function tbPipeIsDev(p) { return PIPE_DEV_STATUSES.indexOf(p.st) >= 0; }
