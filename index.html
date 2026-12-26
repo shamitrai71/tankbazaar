@@ -1540,6 +1540,7 @@ input[type="range"] {
           <span class="product-tag active" data-rigtype="floating" onclick="toggleRigType('floating')">Floating</span>
           <span class="product-tag active" data-rigtype="land" onclick="toggleRigType('land')">Land rig</span>
           <span class="product-tag active" data-rigtype="other" onclick="toggleRigType('other')">Other</span>
+          <span class="product-tag active" data-rigtype="undeveloped" onclick="toggleRigType('undeveloped')">Undeveloped discovery</span>
         </div>
       </div>
       <div class="filter-group">
@@ -1549,6 +1550,7 @@ input[type="range"] {
           <span class="product-tag active" data-rigstatus="development" onclick="toggleRigStatus('development')">In development</span>
           <span class="product-tag active" data-rigstatus="idle" onclick="toggleRigStatus('idle')">Idle</span>
           <span class="product-tag active" data-rigstatus="decommissioned" onclick="toggleRigStatus('decommissioned')">Decommissioned</span>
+          <span class="product-tag active" data-rigstatus="pre-production" onclick="toggleRigStatus('pre-production')">Pre-production</span>
           <span class="product-tag active" data-rigstatus="other" onclick="toggleRigStatus('other')">Other / unknown</span>
         </div>
       </div>
@@ -1764,6 +1766,7 @@ input[type="range"] {
         <div class="legend-item legend-filter active" data-rigtype="floating" onclick="toggleRigType('floating')"><div class="legend-dot" style="background:#0B7A85;"></div>Floating (FPSO/semi/drillship)</div>
         <div class="legend-item legend-filter active" data-rigtype="land" onclick="toggleRigType('land')"><div class="legend-dot" style="background:#C8571B;"></div>Land rig</div>
         <div class="legend-item legend-filter active" data-rigtype="other" onclick="toggleRigType('other')"><div class="legend-dot" style="background:#7B4FBF;"></div>Other</div>
+        <div class="legend-item legend-filter active" data-rigtype="undeveloped" onclick="toggleRigType('undeveloped')"><div class="legend-dot" style="background:#B03A6F;"></div>Undeveloped discovery</div>
         <h4 style="margin-top:10px;">Status <span style="color:var(--text-dim);font-weight:400;text-transform:none;letter-spacing:0;">· tap to hide</span></h4>
         <div class="legend-item legend-filter active" data-rigstatus="operational" onclick="toggleRigStatus('operational')"><div class="legend-dot" style="background:#5FBF7A;width:9px;height:9px;"></div>Operational</div>
         <div class="legend-item legend-filter active" data-rigstatus="development" onclick="toggleRigStatus('development')"><div class="legend-dot" style="background:#E8A33D;width:9px;height:9px;"></div>In development</div>
@@ -1787,6 +1790,7 @@ input[type="range"] {
         <div class="popup-header">
           <div class="popup-name" id="rp-name"></div>
           <div class="popup-location" id="rp-type"></div>
+          <div class="popup-location" id="rp-loc"></div>
           <div class="popup-location" id="rp-vc" style="font-size:11px;margin-top:2px;"></div>
         </div>
         <div class="popup-stats">
@@ -1794,6 +1798,10 @@ input[type="range"] {
           <div class="popup-stat"><div class="popup-stat-label">Water depth</div><div class="popup-stat-value" id="rp-wd"></div></div>
           <div class="popup-stat"><div class="popup-stat-label">Well slots</div><div class="popup-stat-value" id="rp-slots"></div></div>
           <div class="popup-stat"><div class="popup-stat-label">Sub-type</div><div class="popup-stat-value" id="rp-sub"></div></div>
+        </div>
+        <div class="popup-products">
+          <div class="popup-products-label">Details</div>
+          <div style="font-size:12px; color:var(--text-dim); line-height:1.6; margin-top:4px; overflow-wrap:anywhere;" id="rp-details"></div>
         </div>
         <div class="popup-products">
           <div class="popup-products-label">Field / Builder</div>
@@ -10157,13 +10165,14 @@ function closePipePopup() {
 // ═══════════════════════════════════════════════════════════════
 let rigMap = null, rigMapLoaded = false, rigSelectedIdx = null;
 let RIG_DATA = null, RIG_BASINS = null, RIG_FIELDS = null;
-let activeRigTypes = new Set(['fixed','floating','land','other']);
-let activeRigStatuses = new Set(['operational','development','idle','decommissioned','pre-production','other']);
+// 'undeveloped' (type) and 'unknown' (status) must be in these sets: records with a value that is missing here never show.
+let activeRigTypes = new Set(['fixed','floating','land','other','undeveloped']);
+let activeRigStatuses = new Set(['operational','development','idle','decommissioned','pre-production','other','unknown']);
 const RIG_DEFAULT_TYPE_N = activeRigTypes.size, RIG_DEFAULT_STATUS_N = activeRigStatuses.size;
 let rigBasinsVisible = true;
 let rigSearchQuery = '';
 
-const RIG_TYPE_COLORS = { fixed:'#A86B00', floating:'#0B7A85', land:'#C8571B', other:'#7B4FBF', undeveloped:'#7B4FBF' };
+const RIG_TYPE_COLORS = { fixed:'#A86B00', floating:'#0B7A85', land:'#C8571B', other:'#7B4FBF', undeveloped:'#B03A6F' };
 
 function initRigMapOnce() {
   if (rigMap) { rigMap.resize(); return; }
@@ -10596,7 +10605,8 @@ function toggleRigType(t) {
   updateRigFilter();
 }
 function toggleRigStatus(s) {
-  if (activeRigStatuses.has(s)) activeRigStatuses.delete(s); else activeRigStatuses.add(s);
+  const on = !activeRigStatuses.has(s);
+  (s === 'other' ? ['other', 'unknown'] : [s]).forEach(k => { if (on) activeRigStatuses.add(k); else activeRigStatuses.delete(k); });   // one "Other / unknown" chip covers both
   document.querySelectorAll(`[data-rigstatus="${s}"]`).forEach(el => el.classList.toggle('active'));
   updateRigFilter();
 }
@@ -10697,6 +10707,21 @@ function selectRigFromList(idx) {
   rigMap.flyTo({ center: [r.lng, r.lat], zoom: Math.max(rigMap.getZoom(), 6), duration: 600 });
 }
 
+// Card rows: operator, production, storage and position. r.fl lists values that are held for the field, not the unit.
+function rigDetailRows(r) {
+  const esc = tbLegalEsc, oilNum = /^[\d,.]+$/.test(r.oil || '') ? parseFloat(r.oil.replace(/,/g, '')) : null;
+  const shared = !!r.oil && !!r.fld && RIG_DATA.filter(x => x.fld === r.fld && x.oil === r.oil).length > 1;   // same figure on several units = a field total
+  const row = (k, v) => '<div><span style="color:var(--text-muted);">' + k + ':</span> ' + esc(v) + '</div>';
+  let h = row('Operator', r.op || 'Not recorded');
+  if (r.oil) h += row(shared ? 'Oil (whole field)' : 'Oil', oilNum !== null ? oilNum.toLocaleString('en-US') + ' b/d' : r.oil);
+  if (r.gas) h += row('Gas', r.gas);
+  if (r.sto) h += row('Storage', r.sto);
+  h += row('Coordinates', (+r.lat).toFixed(4) + ', ' + (+r.lng).toFixed(4) + (/^inherited/.test(r.src || '') ? ' (field position)' : ''));
+  const names = { c: 'country', basin: 'basin', op: 'operator' }, f = (r.fl || []).map(k => names[k]).filter(Boolean);
+  if (f.length) { const t = f.length > 1 ? f.slice(0, -1).join(', ') + ' and ' + f[f.length - 1] : f[0]; h += '<div style="font-size:10px;margin-top:3px;">' + t.charAt(0).toUpperCase() + t.slice(1) + ' recorded for the field.</div>'; }
+  return h;
+}
+
 function openRigPopup(idx, lngLat) {
   const r = RIG_DATA[idx];
   if (!r) return;
@@ -10711,6 +10736,8 @@ function openRigPopup(idx, lngLat) {
   document.getElementById('rp-wd').textContent = r.wd ? r.wd + ' m' : '—';
   document.getElementById('rp-slots').textContent = r.slots || '—';
   document.getElementById('rp-sub').textContent = r.sub || '—';
+  document.getElementById('rp-loc').textContent = [r.c, r.basin].filter(Boolean).join(' · ');
+  document.getElementById('rp-details').innerHTML = rigDetailRows(r);
   document.getElementById('rp-field').textContent = (r.fld || '—') + (r.bld ? ' · Builder: ' + r.bld : '');
   const rpExtra = document.getElementById('rp-extra'), rpExtraWrap = document.getElementById('rp-extra-wrap');
   if (rpExtra && rpExtraWrap) { const rpHtml = (stLong || r.sm || r.lic) ? tbNotesHtml(r, { prefix: stLong ? 'Status: ' + stFull : '', admin: 'r' + idx }) : ''; rpExtra.style.whiteSpace = 'normal'; rpExtra.innerHTML = rpHtml; rpExtra.scrollTop = 0; const rpText = rpHtml; rpExtraWrap.style.display = rpText ? 'block' : 'none'; }
