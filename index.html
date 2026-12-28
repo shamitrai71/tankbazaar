@@ -2028,7 +2028,7 @@ input[type="range"] {
           <input id="co-search" type="search" placeholder="Search name…" oninput="tbCompanyFilterChanged()">
           <select id="co-country" onchange="tbCompanyFilterChanged()"><option value="">All countries</option></select>
           <select id="co-idkind" onchange="tbCompanyFilterChanged()">
-            <option value="">All companies</option><option value="verified">Registered (R)</option><option value="unverified">Not registered yet</option>
+            <option value="">All companies</option><option value="verified">Registered (R)</option><option value="unverified">Not registered yet</option><option value="na">No register applies</option><option value="cl">Closed or inactive</option>
           </select>
           <select id="co-sort" onchange="tbCompanyFilterChanged()">
             <option value="facilities">Most facilities</option><option value="name">Name A–Z</option><option value="country">Country</option>
@@ -2539,7 +2539,13 @@ function tbCountryName(cc) {
   try { _tbRegionNames = _tbRegionNames || new Intl.DisplayNames(['en'], { type: 'region' }); return _tbRegionNames.of(cc) || cc; }
   catch (e) { return cc; }
 }
-function tbCoIdKind(c) { return c.v ? 'verified' : 'unverified'; }
+// rs (company index) / registerStatus (company document): 'na' no company register applies (governments, statutory
+// bodies, unincorporated ventures), 'cl' closed or inactive, 'lq' in liquidation (shown beside R, not instead of it).
+const TB_CO_REG_LABEL = { na: ['No register applies', 'A government, statutory body or unincorporated venture: there is no company register entry to match'], cl: ['Closed or inactive', 'Closed, acquired or no longer active'], lq: ['In liquidation', 'In liquidation'] };
+const TB_CO_REG_CODE = { 'not-applicable': 'na', closed: 'cl', 'in-liquidation': 'lq' };
+function tbCoRegStatus(code) { const l = TB_CO_REG_LABEL[code]; return l ? '<span class="co-badge" title="' + l[1] + '">' + l[0] + '</span>' : ''; }
+function tbCoStatusHtml(marks, code) { return [marks, tbCoRegStatus(code)].filter(Boolean).join(' ') || '<span style="color:var(--text-dim);">–</span>'; }
+function tbCoIdKind(c) { return c.v ? 'verified' : (c.rs === 'na' || c.rs === 'cl') ? c.rs : 'unverified'; }
 function tbCompanyLink(c) { return '<a href="#/company/' + encodeURIComponent(c.s) + '" onclick="tbOpenCompany(\'' + tbCoEsc(c.s) + '\');return false;" style="color:var(--accent2);text-decoration:underline;">' + tbCoEsc(c.n) + '</a>'; }
 function tbCompaniesLoaded() {
   // Owner names in an already-open terminal popup or fact sheet become links once the index arrives.
@@ -2629,13 +2635,13 @@ function tbRenderCompanyList() {
   }
   tbFillCountryOptions();
   const all = CompanyStore.list, list = tbCompanyListFiltered();
-  const nVer = all.filter(c => c.v).length;
-  if (sum) sum.textContent = all.length.toLocaleString() + ' companies · ' + (tbIsAdminUser() ? nVer.toLocaleString() + ' registered · ' + (all.length - nVer).toLocaleString() + ' not registered yet · ' : '') + 'showing ' + list.length.toLocaleString();
+  const nKind = { verified: 0, unverified: 0, na: 0, cl: 0 }; all.forEach(c => { nKind[tbCoIdKind(c)]++; });
+  if (sum) sum.textContent = all.length.toLocaleString() + ' companies · ' + (tbIsAdminUser() ? nKind.verified.toLocaleString() + ' registered · ' + nKind.unverified.toLocaleString() + ' not registered yet · ' + (nKind.na ? nKind.na.toLocaleString() + ' no register applies · ' : '') + (nKind.cl ? nKind.cl.toLocaleString() + ' closed · ' : '') : '') + 'showing ' + list.length.toLocaleString();
   const rows = list.slice(0, _tbCoShown).map(c => {
     return '<tr class="co-row" onclick="tbOpenCompany(\'' + tbCoEsc(c.s) + '\')">' +
       '<td><a href="#/company/' + encodeURIComponent(c.s) + '" onclick="event.preventDefault();" style="color:var(--text);font-weight:600;">' + tbCoEsc(c.n) + '</a>' + '</td>' +
       '<td>' + tbCoEsc(tbCountryName(c.c)) + '</td>' +
-      '<td>' + (tbCoMarks(c) || '<span style="color:var(--text-dim);">–</span>') + '</td>' +
+      '<td>' + tbCoStatusHtml(tbCoMarks(c), c.rs) + '</td>' +
       '<td style="text-align:right;">' + c.f.length + '</td>' +
       '<td>' + tbCoEsc(c.p || '') + '</td></tr>';
   });
@@ -2692,7 +2698,7 @@ async function tbShowCompany(slug) {
     '<div class="panel-subtitle">' + tbCoEsc(tbCountryName(c.c)) + ' · ' + facs.length + ' facilit' + (facs.length === 1 ? 'y' : 'ies') + ' in TankBazaar</div></div>' +
     '<div class="co-grid">' +
       '<div class="chart-card"><div class="chart-title">Company</div>' +
-        row('Status', (tbCoMarks({ v: c.v, claimed: full.claimed || c.cl, ownerVerified: full.ownerVerified || c.ov, premium: full.premium || c.pm }) || '<span style="color:var(--text-dim);">–</span>')) +
+        row('Status', tbCoStatusHtml(tbCoMarks({ v: c.v, claimed: full.claimed || c.cl, ownerVerified: full.ownerVerified || c.ov, premium: full.premium || c.pm }), c.rs || TB_CO_REG_CODE[full.registerStatus])) +
         row('Head office', hq) + row('Website', web) + row('LinkedIn', li) + row('Value chain', segTxt ? tbCoEsc(segTxt) + ' <span style="color:var(--text-dim);font-size:10px;">from its TankBazaar facilities</span>' : '') + row('Parent', parent) +
         (subs.length ? row('Subsidiaries in the register', subs.map(x => '<a href="#/company/' + encodeURIComponent(x.s) + '" onclick="tbOpenCompany(\'' + tbCoEsc(x.s) + '\');return false;" style="color:var(--accent2);">' + tbCoEsc(x.n) + '</a>').join('<br>')) : '') +
         row('Also known as', (c.o || []).map(tbCoEsc).join('<br>')) +
@@ -4459,8 +4465,24 @@ const TB_VC_COLORS = { Upstream: '#C2571A', Midstream: '#1F8A5B', Downstream: '#
 let tbVcOn = (function () {
   const d = { Upstream: true, Midstream: true, Downstream: true };
   try { const v = JSON.parse(localStorage.getItem('tb_value_chain') || 'null'); if (v && typeof v === 'object') TB_VC.forEach(k => { if (typeof v[k] === 'boolean') d[k] = v[k]; }); } catch (e) {}
+  // All three saved as off would hide every facility on every later visit, with no control for it on the Globe page: start with all on.
+  if (!TB_VC.some(k => d[k])) TB_VC.forEach(k => { d[k] = true; });
   return d;
 })();
+// Puts every facility filter back to its default (type, value chain, region, capacity, products, category chips, company).
+function tbShowAllFacilities() {
+  const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+  set('filter-type', 'all'); set('filter-region', 'All Regions'); set('filter-cap', '0');
+  const cv = document.getElementById('filter-cap-val'); if (cv) cv.textContent = '0 thousand bbl';
+  document.querySelectorAll('#sidebar-facilities-view .product-tag:not([data-vc])').forEach(e => e.classList.add('active'));
+  Object.keys(FACILITY_CATEGORIES).forEach(k => { categoryVisible[k] = true; });
+  document.querySelectorAll('.cat-chip[data-cat]').forEach(b => { if (b.dataset.cat !== 'ships') b.classList.add('active'); });
+  TB_VC.forEach(k => { tbVcOn[k] = true; });
+  try { localStorage.setItem('tb_value_chain', JSON.stringify(tbVcOn)); } catch (e) {}
+  tbVcSyncControls();
+  tbSetCompanyFilter(null); // re-runs filterTerminals(), which redraws the list, the map and the globe
+  try { tbMasterApplyFilters(); tbMasterUpdateCounts(); } catch (e) { /* master map not open */ }
+}
 function tbVcAll() { return TB_VC.every(k => tbVcOn[k]); }
 function tbVcOk(sg) { return !sg || tbVcOn[sg] !== false; }
 // A terminal passes when its main segment or its second segment is switched on.
@@ -5626,7 +5648,7 @@ function initGlobe() {
     dom.removeEventListener('pointerdown', onDown); dom.removeEventListener('pointermove', onMove); dom.removeEventListener('pointerup', onUp);
     scene.traverse(o=>{ if(o.geometry)o.geometry.dispose?.(); if(o.material){const m=o.material;(Array.isArray(m)?m:[m]).forEach(mm=>{mm.map?.dispose?.();mm.dispose?.();});} });
     renderer.dispose(); if (dom.parentNode===mount) mount.removeChild(dom);
-    globeBuilt=false;
+    globeBuilt=false; hideTip();
     globeState.placeBeacon = null; globeState.flyTarget = null; globeState.llToVec = null; globeState.getGroup = null; globeState.planetR = null;
     globeShipSprites = []; _shipTexCache = null; cancelAnimationFrame(globeShipPulseRaf);
   };
@@ -7862,7 +7884,12 @@ function tbGlobeStats(dests) {
   if (ss) ss.textContent = ts.length.toLocaleString() + ' facilities' + (nC ? ' · ' + nC + ' countries' : '');
   const el = document.getElementById('tbGlobeStats');
   if (!el) return;
-  if (!ts.length) { el.innerHTML = ''; return; }
+  if (!ts.length) {
+    const say = (txt, btn, fn) => '<div class="tgs-lead">' + txt + '</div>' + (btn ? '<button class="co-btn" style="margin-top:8px;" onclick="' + fn + '">' + btn + '</button>' : '');
+    el.innerHTML = !member ? '' : terminals.length ? say('Your filters are hiding all <b>' + terminals.length.toLocaleString() + '</b> facilities.', 'Show all facilities', 'tbShowAllFacilities()')
+      : _tbMemberData === 'failed' ? say('The facility data could not be loaded.', 'Try again', 'tbLoadMemberData()') : say('Loading facilities…');
+    return;
+  }
   const count = f => { const m = {}; ts.forEach(t => { const k = f(t); if (k) m[k] = (m[k] || 0) + 1; }); return m; };
   const row = (color, label, n, off) => '<div class="tgs-row' + (off ? ' off' : '') + '"><i style="background:' + color + ';"></i><span>' + label + '</span><b>' +
     (off ? 'hidden' : (n || 0).toLocaleString()) + '</b></div>';
@@ -7929,8 +7956,22 @@ function tbPromptSignIn() {
 let _resolveAuthCheck;
 const _authResolved = new Promise(res => { _resolveAuthCheck = res; });
 
+// Loads the facilities for a signed-in member and redraws the list, globe and map. Runs as soon as access is granted, so a slow
+// or failed profile save cannot leave the globe empty.
+let _tbMemberData = ''; // '' | 'loading' | 'ready' | 'failed'
+async function tbLoadMemberData() {
+  if (_tbMemberData === 'loading') return;
+  _tbMemberData = 'loading';
+  if (!terminals.length) { const el = document.getElementById('tbGlobeStats'); if (el) el.innerHTML = '<div class="tgs-lead">Loading facilities…</div>'; }
+  try { await TerminalStore.load(); } catch (e) { console.warn('[TANK BAZAAR] facilities not loaded:', e && e.message); }
+  _tbMemberData = terminals.length ? 'ready' : 'failed';
+  try { renderTerminalList(typeof filteredTerminals === 'function' ? filteredTerminals() : terminals); } catch (e) { console.warn('[TANK BAZAAR] facility list not drawn:', e.message); }
+  if (typeof refreshGlobe === 'function') refreshGlobe();
+  try { if (typeof refreshMapMarkers === 'function') refreshMapMarkers(filteredTerminals()); } catch (e) { console.warn('[TANK BAZAAR] map markers not drawn:', e.message); }
+}
 function grantAccess() {
   tbSetAccess('member');
+  tbLoadMemberData();
   if (_resolveAuthCheck) { _resolveAuthCheck(); _resolveAuthCheck = null; }
 }
 
@@ -8379,18 +8420,7 @@ async function onUserSignedIn(u) {
     trackPageView();
     if (accessGranted) setTimeout(tbApplyPendingRoute, 0); // resume a #/profile or #/admin link opened while signed out
 
-    // Terminals now require an approved reader at the database level, so the
-    // very first TerminalStore.load() during boot (which runs before auth
-    // resolves) will have been denied for everyone. Re-load once access is
-    // actually granted, so approved users see live Firestore data rather than
-    // being stuck on the static in-file seed array.
-    if (accessGranted) {
-      TerminalStore.load().then(() => {
-        renderTerminalList(typeof filteredTerminals==='function'?filteredTerminals():terminals);
-        if (typeof refreshGlobe === 'function') refreshGlobe();
-        if (typeof refreshMapMarkers === 'function') refreshMapMarkers(terminals);
-      });
-    }
+    // The facilities are loaded by grantAccess() (tbLoadMemberData), not here.
   } catch (e) {
     console.error('[TANK BAZAAR] ❌ Profile write failed (REST):', e.message);
     // A write failure shouldn't leave a non-superadmin in limbo with no gate
