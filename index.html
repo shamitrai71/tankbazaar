@@ -505,6 +505,30 @@ input[type="range"] {
   #prices-panel .chart-card { display: none !important; }
 }
 
+/* Pipeline tracker: side panel and card */
+.pl-n { opacity: .75; font-variant-numeric: tabular-nums; }
+.pl-hint { font-size: 11px; line-height: 1.45; color: var(--text-muted); margin-top: 5px; }
+.pl-reset { background: none; border: 1px solid var(--border); border-radius: 6px; color: var(--accent); font: inherit; font-size: 11px; padding: 5px 10px; cursor: pointer; margin-top: 6px; }
+.pl-reset:hover { border-color: var(--accent); }
+.pl-listhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 16px 2px; font-size: 11px; color: var(--text-muted); }
+.pl-listhead b { color: var(--accent); }
+.pl-listhead select { width: 112px; padding: 3px 6px; margin-left: 4px; }
+#pipeline-list .ti-meta, #pipeline-list .ti-cap { font-size: 11px; line-height: 1.45; display: block; }
+#pipeline-list .ti-cap { color: var(--text-muted); }
+.pl-listhead span, .pl-listhead label { white-space: nowrap; }
+.pl-more summary { cursor: pointer; font-size: 11px; color: var(--accent); margin: 4px 0 8px; }
+.pl-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+.pl-chips { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 5px 0 4px; font-size: 12px; color: var(--text); }
+.pl-line { font-size: 12px; line-height: 1.5; color: var(--text-muted); overflow-wrap: anywhere; }
+.pl-line:empty, .pl-status:empty, .pl-notes:empty { display: none; }
+.pl-dim { color: var(--text-dim); }
+.pl-status { font-size: 12px; line-height: 1.5; color: var(--text); background: var(--surface2); border-left: 3px solid var(--pl-c, var(--accent)); border-radius: 0 6px 6px 0; padding: 7px 10px; margin-bottom: 10px; }
+.pl-notes { font-size: 12px; line-height: 1.5; color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 10px; }
+.pl-sub { font-size: 11px; font-weight: 400; color: var(--text-muted); line-height: 1.4; }
+#pipe-popup { max-height: calc(100vh - 175px); overflow-y: auto; }
+#pipe-popup .popup-name { padding-right: 24px; }
+#sidebar-pipelines-view .product-tag:focus-visible, #pipeline-list .terminal-item:focus-visible, .pl-reset:focus-visible { outline: 2px solid var(--accent2); outline-offset: 1px; }
+
 /* TERMINAL DETAIL POPUP */
 .terminal-popup {
   position: fixed;
@@ -1491,42 +1515,60 @@ input[type="range"] {
 
     <div id="sidebar-pipelines-view" style="display:none;">
     <div class="sidebar-section">
-      <div class="sidebar-label">Filters</div>
+      <div class="filter-group">
+        <label class="filter-label" for="pipe-search">Search</label>
+        <input type="text" id="pipe-search" autocomplete="off" placeholder="Pipeline, operator or place" oninput="pipeSearchInput(this.value)">
+      </div>
+      <div class="filter-group">
+        <label class="filter-label" for="pipe-country">Country</label>
+        <select id="pipe-country" onchange="setPipeCountry(this.value)"><option value="">All countries</option></select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label" for="pipe-operator">Owner or operator</label>
+        <select id="pipe-operator" onchange="setPipeOperator(this.value)"><option value="">All companies</option></select>
+      </div>
       <div class="filter-group">
         <div class="filter-label">Product</div>
         <div class="product-tags">
-          <span class="product-tag active" data-pipecat="gas" onclick="togglePipeCategory('gas')">Gas</span>
-          <span class="product-tag active" data-pipecat="crude" onclick="togglePipeCategory('crude')">Crude oil</span>
-          <span class="product-tag active" data-pipecat="product" onclick="togglePipeCategory('product')">Refined product</span>
-          <span class="product-tag active" data-pipecat="lpg" onclick="togglePipeCategory('lpg')">LPG / NGL</span>
-          <span class="product-tag active" data-pipecat="other" onclick="togglePipeCategory('other')">Other</span>
+          <span class="product-tag active" role="button" tabindex="0" data-pipecat="gas" onclick="togglePipeCategory('gas')" onkeydown="tbKeyClick(event)">Gas <span class="pl-n" data-pln="pipecat:gas"></span></span>
+          <span class="product-tag active" role="button" tabindex="0" data-pipecat="crude" onclick="togglePipeCategory('crude')" onkeydown="tbKeyClick(event)">Crude oil <span class="pl-n" data-pln="pipecat:crude"></span></span>
+          <span class="product-tag active" role="button" tabindex="0" data-pipecat="product" onclick="togglePipeCategory('product')" onkeydown="tbKeyClick(event)">Refined product <span class="pl-n" data-pln="pipecat:product"></span></span>
+          <span class="product-tag active" role="button" tabindex="0" data-pipecat="lpg" onclick="togglePipeCategory('lpg')" onkeydown="tbKeyClick(event)">LPG / NGL <span class="pl-n" data-pln="pipecat:lpg"></span></span>
+          <span class="product-tag active" role="button" tabindex="0" data-pipecat="other" onclick="togglePipeCategory('other')" onkeydown="tbKeyClick(event)">Other <span class="pl-n" data-pln="pipecat:other"></span></span>
         </div>
       </div>
       <div class="filter-group">
         <div class="filter-label">Status</div>
         <div class="product-tags">
-          <span class="product-tag active" data-pipestatus="operational" onclick="togglePipeStatus('operational')">Operational</span>
-          <span class="product-tag active" data-pipestatus="construction" onclick="togglePipeStatus('construction')">Under construction</span>
-          <span class="product-tag active" data-pipestatus="proposed" onclick="togglePipeStatus('proposed')">Proposed / planned</span>
-          <span class="product-tag active" data-pipestatus="disrupted" onclick="togglePipeStatus('disrupted')">Disrupted</span>
-          <span class="product-tag active" data-pipestatus="idle" onclick="togglePipeStatus('idle')">Idle</span>
-          <span class="product-tag active" data-pipestatus="other" onclick="togglePipeStatus('other')">Other</span>
+          <span class="product-tag active" role="button" tabindex="0" data-pipestatus="operational" onclick="togglePipeStatus('operational')" onkeydown="tbKeyClick(event)">Operational <span class="pl-n" data-pln="pipestatus:operational"></span></span>
+          <span class="product-tag active" role="button" tabindex="0" data-pipestatus="construction" onclick="togglePipeStatus('construction')" onkeydown="tbKeyClick(event)">Under construction <span class="pl-n" data-pln="pipestatus:construction"></span></span>
+          <span class="product-tag active" role="button" tabindex="0" data-pipestatus="proposed" onclick="togglePipeStatus('proposed')" onkeydown="tbKeyClick(event)">Proposed <span class="pl-n" data-pln="pipestatus:proposed"></span></span>
+          <span class="product-tag active" role="button" tabindex="0" data-pipestatus="disrupted" onclick="togglePipeStatus('disrupted')" onkeydown="tbKeyClick(event)">Disrupted <span class="pl-n" data-pln="pipestatus:disrupted"></span></span>
+          <span class="product-tag active" role="button" tabindex="0" data-pipestatus="idle" onclick="togglePipeStatus('idle')" onkeydown="tbKeyClick(event)">Idle <span class="pl-n" data-pln="pipestatus:idle"></span></span>
+          <span class="product-tag active" role="button" tabindex="0" data-pipestatus="other" onclick="togglePipeStatus('other')" onkeydown="tbKeyClick(event)">Closed or unclear <span class="pl-n" data-pln="pipestatus:other"></span></span>
         </div>
       </div>
+      <details class="pl-more"><summary>More filters</summary>
       <div class="filter-group">
-        <div class="filter-label">Min Capacity: <span id="filter-pipe-cap-val" style="color:var(--accent);">0 MMTPA</span></div>
-        <input type="range" id="filter-pipe-cap" min="0" max="300" step="10" value="0" oninput="updatePipeCapRange(this)">
-        <div class="range-labels"><span>0 MMTPA</span><span>300 MMTPA</span></div>
+        <label class="filter-label" for="filter-pipe-cap">Minimum capacity: <span id="filter-pipe-cap-val" style="color:var(--accent);">any</span></label>
+        <input type="range" id="filter-pipe-cap" min="0" max="100" step="5" value="0" oninput="updatePipeCapRange(this)">
+        <div class="range-labels"><span>Any</span><span>100 million tonnes a year</span></div>
+        <div id="pipe-cap-note" class="pl-hint" style="display:none;"></div>
       </div>
       <div class="filter-group">
         <div class="filter-label">Stations on the line</div>
         <div class="product-tags">
-          <span class="product-tag active" id="pipe-sta-toggle" onclick="togglePipeStations()" title="Pump and compressor stations from OGIM v3.0, shown from zoom level 4"><span class="tb-sta-key tb-sta-key-c"></span>Compressor <span class="tb-sta-key tb-sta-key-p" style="margin-left:6px;"></span>Pump stations</span>
+          <span class="product-tag active" role="button" tabindex="0" id="pipe-sta-toggle" onclick="togglePipeStations()" onkeydown="tbKeyClick(event)" title="Pump and compressor stations from OGIM v3.0, shown when you zoom in"><span class="tb-sta-key tb-sta-key-c"></span>Compressor <span class="tb-sta-key tb-sta-key-p" style="margin-left:6px;"></span>Pump stations</span>
         </div>
       </div>
+      </details>
+      <button type="button" id="pipe-reset" class="pl-reset" style="display:none;" onclick="resetPipeFilters()">Clear all filters</button>
     </div>
 
-    <div class="sidebar-label" style="padding:12px 16px 0;">Pipelines <span style="color:var(--accent);font-size:10px;" id="pipe-count">(0)</span></div>
+    <div class="pl-listhead">
+      <span><b id="pipe-count">0</b> pipelines</span>
+      <label>Sort <select id="pipe-sort" onchange="setPipeSort(this.value)"><option value="km">Longest</option><option value="cap">Largest capacity</option><option value="name">Name</option><option value="new">Newest</option><option value="upd">Latest status check</option></select></label>
+    </div>
     <div class="terminal-list" id="pipeline-list"></div>
     </div>
 
@@ -1693,16 +1735,21 @@ input[type="range"] {
         <span class="product-tag active" data-pipestyle="cleanLight" onclick="setPipeMapStyle('cleanLight')" title="Flat light land + one light-blue water colour">Clean Light</span>
         <span class="product-tag" data-pipestyle="cleanGrey" onclick="setPipeMapStyle('cleanGrey')" title="Flat cool-grey land + one light-blue water colour">Clean Grey</span>
         <span class="product-tag" data-pipestyle="cleanSand" onclick="setPipeMapStyle('cleanSand')" title="Flat sand-toned land + one light-blue water colour">Clean Sand</span>
-        <span class="product-tag tb-flow-toggle active" id="pipeFlowToggle" role="switch" aria-checked="true" tabindex="0" title="Moving dashes show the direction of flow. Switch off to save CPU and battery." onclick="togglePipeFlow()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePipeFlow();}" style="margin-left:10px;">Flow animation: On</span>
+        <span class="product-tag tb-flow-toggle active" id="pipeFlowToggle" role="switch" aria-checked="true" tabindex="0" title="Moving dashes run only on lines in service whose flow direction is known. Switch off to save battery." onclick="togglePipeFlow()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePipeFlow();}" style="margin-left:10px;">Flow animation: On</span>
       </div>
       <div class="map-legend" style="max-height:calc(100% - 290px); overflow-y:auto;">
         <h4>Product <span style="color:var(--text-dim);font-weight:400;text-transform:none;letter-spacing:0;">· tap to hide</span></h4>
         <div class="legend-item legend-filter active" data-pipecat="gas" onclick="togglePipeCategory('gas')"><div class="legend-dot" style="background:#A86B00;width:14px;height:3px;border-radius:2px;"></div>Gas</div>
-        <div class="legend-item legend-filter active" data-pipecat="crude" onclick="togglePipeCategory('crude')"><div class="legend-dot" style="background:#CC3A2C;width:14px;height:3px;border-radius:2px;"></div>Crude oil</div>
-        <div class="legend-item legend-filter active" data-pipecat="product" onclick="togglePipeCategory('product')"><div class="legend-dot" style="background:#C8571B;width:14px;height:3px;border-radius:2px;"></div>Refined product</div>
+        <div class="legend-item legend-filter active" data-pipecat="crude" onclick="togglePipeCategory('crude')"><div class="legend-dot" style="background:#B92B20;width:14px;height:3px;border-radius:2px;"></div>Crude oil</div>
+        <div class="legend-item legend-filter active" data-pipecat="product" onclick="togglePipeCategory('product')"><div class="legend-dot" style="background:#2F6BDE;width:14px;height:3px;border-radius:2px;"></div>Refined product</div>
         <div class="legend-item legend-filter active" data-pipecat="lpg" onclick="togglePipeCategory('lpg')"><div class="legend-dot" style="background:#0B7A85;width:14px;height:3px;border-radius:2px;"></div>LPG / NGL</div>
         <div class="legend-item legend-filter active" data-pipecat="other" onclick="togglePipeCategory('other')"><div class="legend-dot" style="background:#7B4FBF;width:14px;height:3px;border-radius:2px;"></div>Other</div>
         <div class="legend-item" style="opacity:0.7;margin-top:4px;font-size:9px;">Line width = capacity</div>
+        <h4 style="margin-top:10px;">Route</h4>
+        <div class="legend-item"><div style="width:20px;height:3px;border-radius:2px;background:#10243A;"></div>Mapped route</div>
+        <div class="legend-item"><div style="width:20px;height:3px;border-radius:2px;background:#10243A;opacity:.35;"></div>Approximate route (paler)</div>
+        <div class="legend-item"><div style="width:20px;height:3px;background:repeating-linear-gradient(90deg,#10243A 0 5px,transparent 5px 8px);"></div>Moving dashes: flow direction known</div>
+        <div class="legend-item"><div style="width:20px;height:5px;border-radius:3px;background:#FFD84A;border:1.5px solid #10243A;box-sizing:content-box;"></div>Selected line</div>
         <h4 style="margin-top:10px;">Status <span style="color:var(--text-dim);font-weight:400;text-transform:none;letter-spacing:0;">· tap to hide</span></h4>
         <div class="legend-item legend-filter active" data-pipestatus="operational" onclick="togglePipeStatus('operational')"><div class="legend-dot" style="background:#5FBF7A;width:9px;height:9px;"></div>Operational</div>
         <div class="legend-item legend-filter active" data-pipestatus="construction" onclick="togglePipeStatus('construction')"><div class="legend-dotline" style="background-image:radial-gradient(circle at center,#C2257A 1.6px,transparent 2px);background-size:6px 6px;"></div>Under construction</div>
@@ -1713,26 +1760,25 @@ input[type="range"] {
         <div class="legend-item" style="opacity:0.7;margin-top:4px;font-size:9px;">Magenta dots = not yet in service (tight = under construction, wide = proposed)</div>
         <div class="legend-item" style="opacity:0.7;margin-top:2px;font-size:9px;">White-ringed dot = network / system entry drawn at one representative point (no single route)</div>
       </div>
-      <div class="terminal-popup" id="pipe-popup" style="max-width:340px;">
-        <button class="popup-close" onclick="closePipePopup()">×</button>
+      <div class="terminal-popup" id="pipe-popup" role="dialog" aria-labelledby="pp-name">
+        <button class="popup-close" aria-label="Close" onclick="closePipePopup()">×</button>
         <div class="popup-header">
           <div class="popup-name" id="pp-name"></div>
-          <div class="popup-location" id="pp-company"></div>
-          <div class="popup-location" id="pp-vc" style="font-size:11px;margin-top:2px;"></div>
-          <div id="pp-legal" style="display:none;font-size:10px;color:var(--text-dim);margin:2px 0 6px;line-height:1.5;"></div>
+          <div class="pl-chips" id="pp-chips"></div>
+          <div class="pl-line" id="pp-company"></div>
+          <div class="pl-line" id="pp-legal"></div>
+          <div class="pl-line pl-dim" id="pp-aka"></div>
+          <div class="pl-line" id="pp-vc"></div>
         </div>
-        <div class="popup-stats">
-          <div class="popup-stat"><div class="popup-stat-label">Length</div><div class="popup-stat-value" id="pp-length"></div></div>
-          <div class="popup-stat"><div class="popup-stat-label">Capacity</div><div class="popup-stat-value" id="pp-cap"></div></div>
-          <div class="popup-stat"><div class="popup-stat-label">Commissioned</div><div class="popup-stat-value" id="pp-year"></div></div>
-          <div class="popup-stat"><div class="popup-stat-label">Status</div><div class="popup-stat-value" id="pp-status"></div></div>
-        </div>
+        <div class="pl-status" id="pp-status"></div>
+        <div class="popup-stats" id="pp-stats"></div>
         <div class="popup-products">
           <div class="popup-products-label">Route</div>
-          <div style="font-size:12px; color:var(--text-dim); line-height:1.5; margin-top:4px;" id="pp-route"></div>
+          <div class="pl-line" id="pp-route"></div>
+          <button type="button" class="pl-reset" id="pp-zoom" onclick="zoomToPipe(pipeSelectedIdx)">Show the whole line</button>
         </div>
         <div class="popup-products" id="pp-stations" style="display:none;"></div>
-        <div class="popup-owner" id="pp-notes" style="display:block; margin-top:10px;"></div>
+        <div class="pl-notes" id="pp-notes"></div>
       </div>
     </div>
 
@@ -2461,13 +2507,15 @@ const PipeStore = {
       try { d = await BundleStore.load('pipelines'); } catch (e) { console.warn('[TANK BAZAAR] pipeline bundle not loaded:', e.message); }
       if (!d || !d.length) { this._p = null; return null; }
       d.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+      // A branched system carries all its parts in wm (stored as text); w is then its longest part.
+      d.forEach(p => { if (typeof p.wm === 'string') { try { p.wm = JSON.parse(p.wm); } catch (e) { delete p.wm; } } });
       PIPE_DATA_RAW = d; PIPE_DATA = d; _tbPipeKeys = null;
       this.byCompany = new Map();
       d.forEach((p, i) => (p.ci || []).forEach(id => { if (!this.byCompany.has(id)) this.byCompany.set(id, []); this.byCompany.get(id).push(i); }));
       try { if (pipeMap && pipeMap.getSource && pipeMap.getSource('pipelines')) pipeMap.getSource('pipelines').setData(pipeToGeoJSON(PIPE_DATA)); } catch (e) {}
       try { if (pipeMap && pipeMap.getSource && pipeMap.getSource('pipe-stations')) pipeMap.getSource('pipe-stations').setData(pipeStationsGeoJSON(PIPE_DATA)); } catch (e) {}
       try { if (masterMap && masterLoaded && masterMap.getSource('pipelines')) { masterMap.getSource('pipelines').setData(pipeToGeoJSON(PIPE_DATA)); if (typeof tbMasterUpdateCounts === 'function') tbMasterUpdateCounts(); } } catch (e) {}
-      try { if (document.getElementById('pipeStatCount')) { updatePipeStats(); renderPipelineList(); } } catch (e) {}
+      try { pipeDataArrived(); } catch (e) { console.warn('[TANK BAZAAR] pipeline list:', e.message); }
       console.log('[TANK BAZAAR] ' + d.length + ' pipelines from the data bundle');
       return d;
     })();
@@ -2515,9 +2563,10 @@ const CompanyStore = {
       d.forEach(c => {
         this.byId.set(c.id, c); this.bySlug.set(c.s, c);
         (c.a || []).forEach(a => this.byAlias.set(a, c));
-        (c.f || []).forEach(fid => { const k = String(fid); if (!this.byTerminal.has(k)) this.byTerminal.set(k, []); this.byTerminal.get(k).push(c); });
+        (c.f || []).forEach(fid => { if (c.ed && c.ed.includes(fid)) return; /* estate developer, not the plant's owner */ const k = String(fid); if (!this.byTerminal.has(k)) this.byTerminal.set(k, []); this.byTerminal.get(k).push(c); });
       });
       if (typeof tbCompaniesLoaded === 'function') tbCompaniesLoaded();
+      try { pipeDataArrived(); } catch (e) {}
       return d;
     })();
     return this._p;
@@ -2541,7 +2590,7 @@ function tbCountryName(cc) {
 }
 // rs (company index) / registerStatus (company document): 'na' no company register applies (governments, statutory
 // bodies, unincorporated ventures), 'cl' closed or inactive, 'lq' in liquidation (shown beside R, not instead of it).
-const TB_CO_REG_LABEL = { na: ['No register applies', 'A government, statutory body or unincorporated venture: there is no company register entry to match'], cl: ['Closed or inactive', 'Closed, acquired or no longer active'], lq: ['In liquidation', 'In liquidation'] };
+const TB_CO_REG_LABEL = { na: ['No register applies', 'A government, statutory body or unincorporated venture, or a company in a country whose register the public cannot search'], cl: ['Closed or inactive', 'Closed, acquired or no longer active'], lq: ['In liquidation', 'In liquidation'] };
 const TB_CO_REG_CODE = { 'not-applicable': 'na', closed: 'cl', 'in-liquidation': 'lq' };
 function tbCoRegStatus(code) { const l = TB_CO_REG_LABEL[code]; return l ? '<span class="co-badge" title="' + l[1] + '">' + l[0] + '</span>' : ''; }
 function tbCoStatusHtml(marks, code) { return [marks, tbCoRegStatus(code)].filter(Boolean).join(' ') || '<span style="color:var(--text-dim);">–</span>'; }
@@ -2854,25 +2903,7 @@ function attachTerminalAutocomplete() {
 }
 
 // ── MAPBOX ENGINE (default main-map engine) ──
-function terminalToFeature(t) {
-  if (categoryVisible[facilityCategory(t)] === false) return null;
-  return {
-    type: 'Feature',
-    properties: { id: t.id, color: getTypeColor(t), size: tbMarkerSizeFor(t), cap: Number(t.cap) || 0 },
-    geometry: { type: 'Point', coordinates: [t.lng, t.lat] },
-  };
-}
-function terminalsToGeoJSON(list) {
-  return {
-    type: 'FeatureCollection',
-    features: (list || terminals).map(terminalToFeature).filter(Boolean),
-  };
-}
-function refreshMapboxSource(list) {
-  if (typeof tbMasterRefreshTerminals === 'function') { try { tbMasterRefreshTerminals(); } catch (e) {} }
-  if (!mbMap || !mbMap.getSource('terminals')) return;
-  mbMap.getSource('terminals').setData(terminalsToGeoJSON(list));
-}
+// Map markers, clusters and the side panel list are in the UI2 block at the end of this file.
 
 function initMapboxMainMap() {
   usingGoogle = false;
@@ -2900,60 +2931,6 @@ function initMapboxMainMap() {
     tbWireCompass(mbMap, 'main');
     tbSyncStyleButtons('data-mainstyle', currentMainStyle);
   });
-}
-
-// All terminal sources/layers live here so they can be rebuilt after a style
-// change - Mapbox's setStyle() wipes every custom source and layer, so this
-// must re-run on each switch, not just on first load.
-function buildTerminalLayers() {
-    mbMap.addSource('terminals', { type: 'geojson', data: terminalsToGeoJSON(terminals) });
-
-    // Heat map (🌡 button): density of the facilities shown, larger terminals weighted more. Under the dots; fades as you zoom in.
-    mbMap.addLayer({
-      id: 'terminal-heat', type: 'heatmap', source: 'terminals', maxzoom: 13,
-      layout: { visibility: tbHeatOn ? 'visible' : 'none' },
-      paint: {
-        'heatmap-weight': ['interpolate', ['linear'], ['coalesce', ['get', 'cap'], 0], 0, 0.5, 500, 0.8, 2000, 1.3, 8000, 2],
-        'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 1, 0.7, 9, 2],
-        'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 1, 8, 4, 16, 8, 28, 11, 40],
-        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'],
-          0, 'rgba(0,0,0,0)', 0.15, 'rgba(47,163,124,0.45)', 0.35, '#2fa37c', 0.55, '#e8c170', 0.75, '#ff8c1a', 1, '#ff4136'],
-        'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.85, 12, 0.2],
-      },
-    });
-
-    mbMap.addLayer({
-      id: 'terminal-glow', type: 'circle', source: 'terminals',
-      paint: {
-        'circle-radius': ['+', ['get', 'size'], 4],
-        'circle-color': ['get', 'color'],
-        'circle-opacity': 0.25,
-        'circle-blur': 0.8,
-      },
-    });
-    mbMap.addLayer({
-      id: 'terminal-points', type: 'circle', source: 'terminals',
-      paint: {
-        'circle-radius': ['/', ['get', 'size'], 2],
-        'circle-color': ['get', 'color'],
-        'circle-opacity': 0.9,
-        'circle-stroke-width': 1.5,
-        'circle-stroke-color': '#FFFFFF',
-      },
-    });
-
-    mbMap.on('click', 'terminal-points', (e) => {
-      const f = e.features && e.features[0];
-      if (!f) return;
-      const t = terminals.find(x => String(x.id) === String(f.properties.id));
-      if (t) showPopup(t);
-    });
-    mbMap.on('mouseenter', 'terminal-points', () => mbMap.getCanvas().style.cursor = 'pointer');
-    mbMap.on('mouseleave', 'terminal-points', () => mbMap.getCanvas().style.cursor = '');
-
-    if (typeof tbRenderMbShips === 'function') tbRenderMbShips();   // live ships layer (rebuilt after a style switch)
-    tbSyncHeatButton();
-    updateDataSourceStatus();
 }
 
 // ---------------------------------------------------------------------------
@@ -3236,12 +3213,19 @@ function tbBpdText(t) {
   if (!t || !(+t.thruBpd > 0)) return '';
   return (t.thruBpdDerived ? '\u2248' : '') + Math.round(+t.thruBpd).toLocaleString('en') + ' b/d' + (t.thruBpdDerived ? ' (derived)' : '');
 }
+// Gas processing, petrochemical and chemical plants: plantCap is the published capacity as the source words it
+// (plantCapSrc, plantCapAsOf). The short form is its first figure; longer texts point to the fact sheet.
+function tbPlantCapHead(t) {
+  const c = String((t && t.plantCap) || ''); if (!c) return '';
+  const h = c.split(/;|\(|, | and | over | before /)[0].trim();
+  return h.length <= 28 && /\d/.test(h) && h.indexOf(':') < 0 ? h : 'See fact sheet';
+}
 function tbCapacityStat(t) {
-  if (tbIsLandProcess(t)) return tbIsRefinery(t) ? { label: 'Refining capacity', value: tbBpdText(t) || 'Not published' } : { label: 'Capacity', value: '\u2014' };
+  if (tbIsLandProcess(t)) return tbIsRefinery(t) ? { label: 'Refining capacity', value: tbBpdText(t) || 'Not published' } : { label: 'Plant capacity', value: tbPlantCapHead(t) || '\u2014' };
   return { label: 'Storage capacity', value: +t.cap > 0 ? (t.cap / 1000).toFixed(1) + ' million bbl' : 'Not published' };
 }
 function tbCapacityShort(t) {
-  if (tbIsLandProcess(t)) return +t.thruBpd > 0 ? Math.round(t.thruBpd / 1000).toLocaleString('en') + 'k b/d' + (t.thruBpdDerived ? '*' : '') : '\u2014';
+  if (tbIsLandProcess(t)) return +t.thruBpd > 0 ? Math.round(t.thruBpd / 1000).toLocaleString('en') + 'k b/d' + (t.thruBpdDerived ? '*' : '') : (tbIsRefinery(t) ? '' : tbPlantCapHead(t)) || '\u2014';
   return +t.cap > 0 ? (t.cap / 1000).toFixed(1) + 'M bbl' : '\u2014';
 }
 function tbMarkerSizeFor(t) {
@@ -3249,13 +3233,22 @@ function tbMarkerSizeFor(t) {
   return getMarkerSize(+t.cap || 0);
 }
 function tbThroughputHtml(t) {
-  if (!t || !tbIsRefinery(t) || !(t.thruPub || +t.thruBpd > 0)) return '';
+  const ref = tbIsRefinery(t) && !!(t.thruPub || +t.thruBpd > 0), pc = tbIsLandProcess(t) && !!t.plantCap;
+  if (!t || !(ref || pc)) return '';
   const e = tbLegalEsc, rows = [];
   const add = function (k, v) { if (v) rows.push('<div><span style="color:var(--text-dim);">' + k + ':</span> ' + v + '</div>'); };
-  add('Published', e(t.thruPub || ''));
-  add('In barrels per day', e(tbBpdText(t)));
-  if (t.thruBpdDerived && t.thruBpdBasis) add('How derived', e(t.thruBpdBasis));
-  if (t.thruPubSrc) rows.push('<div style="font-size:10.5px;color:var(--text-dim);margin-top:4px;">Source: ' + e(t.thruPubSrc) + '</div>');
+  if (ref) {
+    add('Published', e(t.thruPub || ''));
+    add('In barrels per day', e(tbBpdText(t)));
+    if (t.thruBpdDerived && t.thruBpdBasis) add('How derived', e(t.thruBpdBasis));
+  }
+  if (ref && t.thruPubSrc) rows.push('<div style="font-size:10.5px;color:var(--text-dim);margin-top:4px;">Source: ' + e(t.thruPubSrc) + '</div>');
+  if (pc) {
+    if (ref) rows.push('<div style="margin-top:8px;"></div>');
+    add(ref ? 'Petrochemical units' : 'Published', e(t.plantCap));
+    const u = /^https?:\/\//.test(t.plantCapSrc || '') ? '<a href="' + e(t.plantCapSrc) + '" target="_blank" rel="noopener" style="color:var(--accent2);">' + e(t.plantCapSrc.split('/')[2].replace(/^www\./, '')) + '</a>' : '';
+    rows.push('<div style="font-size:10.5px;color:var(--text-dim);margin-top:4px;">' + (u ? 'Source: ' + u : 'Source not recorded') + (t.plantCapAsOf ? ' \u00B7 as of ' + e(t.plantCapAsOf) : '') + '</div>');
+  }
   return rows.join('');
 }
 
@@ -3405,6 +3398,7 @@ function tbDetailClosed() { tbSetHash(_tbCurrentViewHash, 'replace'); }
 // Hide every route-addressable overlay WITHOUT touching the URL (used while applying a route).
 function tbCloseOverlays() {
   const pp = document.getElementById('pipe-popup'); if (pp) pp.style.display = 'none';
+  try { pipeSelectedIdx = null; pipeShowSelected(); } catch (e) { /* pipelines not set up yet */ }
   const rp = document.getElementById('rig-popup'); if (rp) rp.style.display = 'none';
   const po = document.getElementById('profileOverlay'); if (po) po.classList.remove('active');
   const ao = document.getElementById('adminOverlay'); if (ao) ao.classList.add('hidden');
@@ -3431,7 +3425,8 @@ function tbOpenDetailWhenReady(kind, key) {
     const ready = isPipe ? (typeof PIPE_DATA !== 'undefined' && PIPE_DATA && PIPE_DATA.length) : (RigStore.done && typeof RIG_DATA !== 'undefined' && RIG_DATA);
     if (ready) {
       clearInterval(iv);
-      const idx = (isPipe ? tbPipeKeys() : tbRigKeys()).indexOf(key);
+      let idx = (isPipe ? tbPipeKeys() : tbRigKeys()).indexOf(key);
+      if (idx < 0 && isPipe) idx = PIPE_DATA.findIndex(function (p) { return (p.aka || []).some(function (a) { return tbSlug(a) === key; }); });
       if (idx >= 0) { if (isPipe) openPipePopup(idx); else openRigPopup(idx); }
       else tbDetailClosed(); // unknown key: show the view, correct the URL
     } else if (tries > 200) { clearInterval(iv); }
@@ -4148,7 +4143,7 @@ function tbNotesHtml(o, opts) {
   const more = (o.mo ? '<div style="margin-top:6px;">' + esc(o.mo) + '</div>' : '')
     + ((o.srcs && o.srcs.length) ? '<div style="margin-top:6px;"><b>Sources</b><ul style="margin:2px 0 0 16px;padding:0;">' + o.srcs.map(x => '<li>' + srcItem(x) + '</li>').join('') + '</ul></div>' : '');
   if (more) h += '<div id="' + id + '" style="display:none;max-height:220px;overflow:auto;padding-right:4px;">' + more + '</div>'
-    + '<a href="#" style="color:var(--accent2);font-size:11px;" onclick="const e=document.getElementById(\'' + id + '\');const open=e.style.display===\'none\';e.style.display=open?\'block\':\'none\';this.textContent=open?\'Show less\':\'Read more\';return false;">Read more</a>';
+    + '<a href="#" style="color:var(--accent2);font-size:11px;" onclick="const e=document.getElementById(\'' + id + '\');const open=e.style.display===\'none\';e.style.display=open?\'block\':\'none\';this.textContent=open?\'Hide\':\'' + (o.mo ? 'Read more' : 'Sources') + '\';return false;">' + (o.mo ? 'Read more' : 'Sources') + '</a>';
   if (o.ra) h += '<div style="color:var(--text-dim);font-size:10px;margin-top:4px;">The route on the map is approximate.</div>';
   const lic = tbLicHtml(o.lic);
   if (lic) h += '<div style="color:var(--text-dim);font-size:10px;margin-top:4px;">Data: ' + lic + '</div>';
@@ -4275,7 +4270,7 @@ function viewFull() {
   const lw = document.getElementById('fs-legal-wrap'), lh = tbLegalHtml(t, true);
   if (lw) { lw.style.display = lh ? '' : 'none'; document.getElementById('fs-legal').innerHTML = lh; }
   const tw = document.getElementById('fs-thru-wrap'), th = tbThroughputHtml(t);
-  if (tw) { tw.style.display = th ? '' : 'none'; document.getElementById('fs-thru').innerHTML = th; }
+  if (tw) { tw.style.display = th ? '' : 'none'; document.getElementById('fs-thru').innerHTML = th; const tl = document.getElementById('fs-thru-label'); if (tl) tl.textContent = tbIsRefinery(t) && (t.thruPub || +t.thruBpd > 0) ? 'Refining capacity' : 'Plant capacity'; }
   const sw = document.getElementById('fs-site-wrap'), sh = tbSiteFactsHtml(t);
   if (sw) { sw.style.display = sh ? '' : 'none'; document.getElementById('fs-site').innerHTML = sh; }
   const nw = document.getElementById('fs-lng-wrap'), nh = tbLngHtml(t);
@@ -4302,8 +4297,8 @@ function tbSiteFactsHtml(t) {
   add('Berths', e(t.berthInfo || ''));
   add('Access', e(t.accessInfo || ''));
   add('Note', e(t.siteNote || ''));
-  const link = /^https?:\/\//.test(t.infoSrc || '') ? '<a href="' + e(t.infoSrc) + '" target="_blank" rel="noopener" style="color:var(--accent2);">operator page</a>' : '';
-  rows.push('<div style="font-size:10.5px;color:var(--text-dim);margin-top:4px;">Source: ' + (link || 'operator website') + (t.infoDate ? ' · checked ' + e(t.infoDate) : '') + '. Certifying bodies and expiry dates are not published.</div>');
+  const link = /^https?:\/\//.test(t.infoSrc || '') ? '<a href="' + e(t.infoSrc) + '" target="_blank" rel="noopener" style="color:var(--accent2);">' + e(String(t.infoSrc).replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</a>' : '';
+  rows.push('<div style="font-size:10.5px;color:var(--text-dim);margin-top:4px;">Source: ' + (link || 'not stated') + (t.infoDate ? ' · checked ' + e(t.infoDate) : '') + '. Certifying bodies and expiry dates are not published.</div>');
   return rows.join('');
 }
 
@@ -4381,40 +4376,6 @@ function selectTerminalFromList(id) {
   }
 }
 
-function renderTerminalList(list) {
-  const el = document.getElementById('terminal-list');
-  document.getElementById('term-count').textContent = `(${list.length})`;
-  // Live counts in header & status bar
-  const pf = document.getElementById('pillFacilities');
-  const pc = document.getElementById('pillCountries');
-  const ss = document.getElementById('statusScope');
-  try { tbUpdateCounts(); } catch (e) { /* panel not mounted yet */ }
-  if (tbIsMember()) {
-    // Same rule as the map and the globe: hidden category chips are not counted.
-    const shown = list.filter(t => categoryVisible[facilityCategory(t)] !== false);
-    const nC = new Set(shown.map(t => t.country).filter(Boolean)).size;
-    if (pf) pf.textContent = shown.length.toLocaleString();
-    if (pc) pc.textContent = nC.toLocaleString();
-    if (ss) ss.textContent = `${shown.length.toLocaleString()} facilities · ${nC} countries`;
-  }
-  // The sidebar list starts empty (0) and only lists terminals once a filter is set.
-  if (!terminalFiltersActive()) {
-    document.getElementById('term-count').textContent = '(0)';
-    el.innerHTML = '<div class="list-empty-hint" style="padding:14px 10px;color:var(--muted,#7d9388);font-size:12px;line-height:1.5;">Choose a facility type, region, minimum capacity or products to list terminals.</div>';
-    return;
-  }
-  el.innerHTML = list.map(t => `
-    <div class="terminal-item" data-id="${t.id}" onclick="selectTerminalFromList(${t.id})">
-      <div class="ti-name">${t.name}</div>
-      <div class="ti-meta">
-        <span>📍 ${t.city}</span>
-        <span>${t.country}</span>
-      </div>
-      <div class="ti-cap">${(t.cap/1000).toFixed(1)} million bbl${t.tanks ? ' · ' + t.tanks + ' tanks' : ''} <span class="ti-type" style="color:${getTypeColor(t)};">● ${TERMINAL_TYPES[terminalType(t)].short}</span></div>
-    </div>
-  `).join('');
-}
-
 function currentTypeFilter() {
   const sel = document.getElementById('filter-type');
   return sel ? sel.value : 'all';
@@ -4449,7 +4410,7 @@ function terminalFiltersActive() {
   const typeEl = document.getElementById('filter-type');
   const regionEl = document.getElementById('filter-region');
   const capEl = document.getElementById('filter-cap');
-  const allTags = document.querySelectorAll('#sidebar-facilities-view .product-tag').length;
+  const allTags = document.querySelectorAll('#sidebar-facilities-view .product-tag:not([data-vc])').length;
   return (typeEl && typeEl.value !== 'all')
     || (regionEl && regionEl.value !== 'All Regions')
     || (capEl && (parseInt(capEl.value) || 0) > 0)
@@ -6911,12 +6872,12 @@ loadScript(
     </div>
 
       <div id="fs-thru-wrap" style="display:none;">
-        <div class="fs-section-label">Refining capacity</div>
+        <div class="fs-section-label" id="fs-thru-label">Refining capacity</div>
         <div id="fs-thru" style="font-size:12px;color:var(--text-muted);margin-bottom:16px;line-height:1.6;"></div>
       </div>
 
       <div id="fs-site-wrap" style="display:none;">
-        <div class="fs-section-label">Operator website facts</div>
+        <div class="fs-section-label">Site facts</div>
         <div id="fs-site" style="font-size:12px;color:var(--text-muted);margin-bottom:16px;line-height:1.6;"></div>
       </div>
 
@@ -9631,7 +9592,7 @@ async function initAdminSections() {
 // ═══════════════════════════════════════════════════════════════
 mapboxgl.accessToken = 'pk.eyJ1Ijoic2hhbWl0cmFpNzEiLCJhIjoiY210eW5qeGVqMDdrOTRqczhrN20zZmFlNiJ9.H9BAJZpWKMEZAv_e0T4czA';
 
-const PIPE_COLORS = { gas:'#A86B00', crude:'#CC3A2C', product:'#C8571B', lpg:'#0B7A85', other:'#7B4FBF' };
+const PIPE_COLORS = { gas:'#A86B00', crude:'#B92B20', product:'#2F6BDE', lpg:'#0B7A85', other:'#7B4FBF' };
 // ---------------------------------------------------------------------------
 // NOT-YET-IN-SERVICE PIPELINES (status 'construction' and 'proposed')
 // Drawn as a round-dotted line in one prominent colour (hot magenta - not used by
@@ -9666,10 +9627,10 @@ function tbPipeDevLayerSpecs() {
       paint: { 'line-color': PIPE_DEV_COLOR, 'line-width': glowWidth, 'line-opacity': 0.28, 'line-blur': 4 } },
     { id: 'pipe-dev-construction', type: 'line', source: 'pipelines',
       filter: ['==', ['get', 'status'], 'construction'], layout: round,
-      paint: { 'line-color': PIPE_DEV_COLOR, 'line-width': dotWidth, 'line-opacity': 1, 'line-dasharray': [0, 1.7] } },
+      paint: { 'line-color': PIPE_DEV_COLOR, 'line-width': dotWidth, 'line-opacity': ['case', ['==', ['get', 'apx'], 1], 0.6, 1], 'line-dasharray': [0, 1.7] } },
     { id: 'pipe-dev-proposed', type: 'line', source: 'pipelines',
       filter: ['==', ['get', 'status'], 'proposed'], layout: round,
-      paint: { 'line-color': PIPE_DEV_COLOR, 'line-width': dotWidth, 'line-opacity': 0.95, 'line-dasharray': [0, 3.2] } },
+      paint: { 'line-color': PIPE_DEV_COLOR, 'line-width': dotWidth, 'line-opacity': ['case', ['==', ['get', 'apx'], 1], 0.6, 1], 'line-dasharray': [0, 3.2] } },
   ];
 }
 
@@ -9681,7 +9642,10 @@ function tbPipeDevLayerSpecs() {
 // Line layers ignore Point features, and these layers ignore lines, so the two
 // families never overlap; tbPipeLayerFilters() still partitions everything by status.
 // ---------------------------------------------------------------------------
+function tbPipeParts(p) { return (p && p.wm && p.wm.length) ? p.wm : (p && p.w && p.w.length) ? [p.w] : []; }
+function tbPipePts(p) { return [].concat.apply([], tbPipeParts(p)); }
 function tbPipeGeometry(p) {
+  if (p && p.wm && p.wm.length > 1) return { type: 'MultiLineString', coordinates: p.wm };
   const w = p && p.w;
   if (!w || !w.length) return null;
   if (w.length === 1) return { type: 'Point', coordinates: w[0] };
@@ -9717,14 +9681,107 @@ let pipeMap = null;
 let pipeMapLoaded = false;
 let pipeSelectedIdx = null;
 
+// Capacity. p.mt holds the figure in the unit named by p.mu; no unit means million tonnes a year (liquids).
+// Gas figures come as bcm a year, Bcf a day or MMSCMD, so sizes are compared through one approximate weight
+// (gas at about 0.735 kg per standard cubic metre). The card always shows the figure in its own unit.
+const TB_PIPE_UNIT = { bcm: 0.735, bcfd: 7.6, mmscmd: 0.268, mcm: 0.8 };
+const TB_PIPE_UNIT_TXT = { bcm: 'billion m³ a year', bcfd: 'billion cubic feet a day', mmscmd: 'million m³ a day', mcm: 'million m³ a year' };
+function tbPipeTonnes(p) {
+  if (!p.mt) return null;
+  if (p.mu) return p.mt * (TB_PIPE_UNIT[p.mu] || 1);
+  return p.cat === 'gas' ? null : p.mt;
+}
+function tbPipeNum(v) { return Number(v).toLocaleString('en', { maximumFractionDigits: v < 1 ? 3 : v < 100 ? 2 : 0 }); }
+function tbPipeCapText(p) {
+  if (p.cv) return [tbPipeNum(p.cv * 1000) + ' barrels a day', 'about ' + tbPipeNum(Math.round(p.mt * 10) / 10) + ' million tonnes a year' + (p.cvAsOf ? '; figure from ' + tbPipeDate(p.cvAsOf) : '')];
+  if (!p.mt) return ['Not known', ''];
+  if (p.mu) return [tbPipeNum(p.mt) + ' ' + (TB_PIPE_UNIT_TXT[p.mu] || p.mu), ''];
+  if (p.cat === 'gas') return [tbPipeNum(p.mt), 'unit not confirmed'];
+  return [tbPipeNum(p.mt) + ' million tonnes a year', ''];
+}
+function tbPipeDate(d) {
+  const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(String(d || '')); if (!m) return String(d || '');
+  const mo = m[2] ? ['January','February','March','April','May','June','July','August','September','October','November','December'][+m[2] - 1] + ' ' : '';
+  return (m[3] ? +m[3] + ' ' : '') + mo + m[1];
+}
+// One plain status word for everyone, plus the source's own wording when it adds something.
+const PIPE_STATUS_LABEL = { operational: 'Operational', construction: 'Under construction', proposed: 'Proposed', disrupted: 'Disrupted', idle: 'Idle', other: 'Closed or unclear' };
+const PIPE_STATUS_COLOR = { operational: '#2E8B57', construction: '#C2257A', proposed: '#C2257A', disrupted: '#C1502E', idle: '#6B7A8F', other: '#6B7A8F' };
+function tbPipeStatus(p) {
+  const label = PIPE_STATUS_LABEL[p.st] || 'Closed or unclear';
+  let d = String(p.sr || '').replace(/\s*\(Sodir[^)]*\)/i, '').trim();
+  if (/^listed in ogim/i.test(d)) d = 'Listed in OGIM v3.0; not checked against another source';
+  if (/^(operational|operating|active|in service|operational \/ in service|under construction|proposed|planned|idle|disrupted)$/i.test(d)) d = '';
+  if (d.toLowerCase() === label.toLowerCase() || (p.stNote && d.length > 45)) d = '';
+  return [label, d];
+}
+const PIPE_CAT_LABEL = { gas: 'Gas', crude: 'Crude oil', product: 'Refined product', lpg: 'LPG / NGL', other: 'Other' };
+function tbPipeProduct(p) { return p.pd || PIPE_CAT_LABEL[p.cat] || 'Other'; }
+function tbKeyClick(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); } }
+
+// Route: exact enough to trust only when it comes from mapped data. Straight lines and widely spaced points are approximate.
+function tbPipeKm(w) {
+  let t = 0; const r = Math.PI / 180;
+  for (let i = 1; i < w.length; i++) {
+    const a = w[i - 1], b = w[i], h = Math.sin((b[1] - a[1]) * r / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin((b[0] - a[0]) * r / 2) ** 2;
+    t += 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  return t;
+}
+function tbPipeApprox(p) {
+  const w = p.w || []; if (w.length < 2) return false;
+  if (p.ra || /not the surveyed route/i.test(p.routeSrc || '')) return true;
+  if (p.routeSrc) return false;
+  return w.length === 2 || tbPipeKm(w) / (w.length - 1) > 40;
+}
+// Flow direction: known only when a source names both ends in order. Not for lines that run both ways, for networks,
+// or for OGIM lines whose ends come only from the pipeline's name.
+function tbPipeDirKnown(p) {
+  if (!p.o || !p.d || p.rev || (p.w || []).length < 2 || (p.wm && p.wm.length > 1)) return false;
+  if (/From OGIM v3\.0/.test(p.sm || '') || /\b(network|grid|gathering)\b/i.test(p.n)) return false;
+  return p.o !== tbCountryName(p.cc);
+}
+function tbFade(hex, a) { return 'rgba(' + [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16)).join(',') + ',' + a + ')'; }
+const PIPE_LINE_OPACITY = ['case', ['==', ['get', 'apx'], 1], 0.42, 0.95];
+const PIPE_GLOW_OPACITY = ['case', ['==', ['get', 'apx'], 1], 0.04, 0.14];
+const TB_DARK_STYLES = ['dark', 'satellite', 'navNight'];
+
+// The selected line: a bright band with a dark edge under the line, an open circle at its start and a solid dot at its end.
+// It has its own small source, so choosing a line never rebuilds the other 1,800.
+function pipeSelGeoJSON(idx) {
+  const p = (idx == null || !PIPE_DATA) ? null : PIPE_DATA[idx], g = p && tbPipeGeometry(p), out = [];
+  if (g) {
+    const c = PIPE_COLORS[p.cat] || PIPE_COLORS.other, col = PIPE_DEV_STATUSES.indexOf(p.st) >= 0 ? PIPE_DEV_COLOR : c, cap = tbPipeTonnes(p) || 8;
+    out.push({ type: 'Feature', geometry: g, properties: { k: g.type === 'Point' ? 'net' : 'line', color: col, capacity: cap } });
+    if (tbPipeDirKnown(p)) [['start', p.w[0]], ['end', p.w[p.w.length - 1]]].forEach(function (e) { out.push({ type: 'Feature', geometry: { type: 'Point', coordinates: e[1] }, properties: { k: e[0], color: col, capacity: cap } }); });
+  }
+  return { type: 'FeatureCollection', features: out };
+}
+function tbAddPipeSelection(M) {
+  M.addSource('pipe-selected', { type: 'geojson', data: pipeSelGeoJSON(pipeSelectedIdx) });
+  const w = function (x) { return ['interpolate', ['linear'], ['get', 'capacity'], 0, 1.8 + x, 10, 2.4 + x, 50, 3.4 + x, 150, 4.8 + x]; };
+  const line = function (id, col, x) { return { id: id, type: 'line', source: 'pipe-selected', filter: ['==', ['get', 'k'], 'line'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': col, 'line-width': w(x) } }; };
+  M.addLayer(line('pipe-sel-edge', '#10243A', 8));
+  M.addLayer(line('pipe-sel-band', '#FFD84A', 5));
+  M.addLayer(line('pipe-sel-line', ['get', 'color'], 0));
+  M.addLayer({ id: 'pipe-sel-pt', type: 'circle', source: 'pipe-selected', filter: ['in', ['get', 'k'], ['literal', ['start', 'end', 'net']]],
+    paint: { 'circle-radius': ['match', ['get', 'k'], 'net', 11, 6], 'circle-color': ['match', ['get', 'k'], 'end', '#10243A', 'net', 'rgba(255,216,74,0.45)', '#ffffff'],
+             'circle-stroke-color': ['match', ['get', 'k'], 'end', '#ffffff', '#10243A'], 'circle-stroke-width': 2.5 } });
+}
+function pipeShowSelected() {
+  const d = pipeSelGeoJSON(pipeSelectedIdx);
+  [pipeMap, typeof masterMap !== 'undefined' ? masterMap : null].forEach(function (M) { try { const src = M && M.getSource('pipe-selected'); if (src) src.setData(d); } catch (e) { /* that map is still loading */ } });
+}
+
 function pipeToGeoJSON(data) {
   return {
     type: 'FeatureCollection',
     features: data.map((p, i) => ({
       type: 'Feature',
       properties: {
-        idx: i, color: PIPE_COLORS[p.cat] || PIPE_COLORS.other,
-        cat: p.cat, status: p.st, capacity: p.mt || 8
+        idx: i, color: PIPE_COLORS[p.cat] || PIPE_COLORS.other, apx: tbPipeApprox(p) ? 1 : 0, dir: tbPipeDirKnown(p) ? 1 : 0,
+        flow: tbFade(PIPE_COLORS[p.cat] || PIPE_COLORS.other, tbPipeApprox(p) ? 0.55 : 1),
+        cat: p.cat, status: p.st, capacity: tbPipeTonnes(p) || 8, cap: tbPipeTonnes(p) || 0
       },
       geometry: tbPipeGeometry(p)
     })).filter(f => f.geometry)
@@ -9741,7 +9798,7 @@ function pipeStationsGeoJSON(data) {
     (p.sta || []).forEach(function (s, j) {
       if (!isFinite(s.lat) || !isFinite(s.lng)) return;
       features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [s.lng, s.lat] },
-        properties: { idx: i, sj: j, k: s.k === 'compressor' ? 'c' : 'p', color: PIPE_COLORS[p.cat] || PIPE_COLORS.other, cat: p.cat, status: p.st, capacity: p.mt || 8 } });
+        properties: { idx: i, sj: j, k: s.k === 'compressor' ? 'c' : 'p', color: PIPE_COLORS[p.cat] || PIPE_COLORS.other, cat: p.cat, status: p.st, capacity: tbPipeTonnes(p) || 8, cap: tbPipeTonnes(p) || 0 } });
     });
   });
   return { type: 'FeatureCollection', features: features };
@@ -9815,7 +9872,7 @@ function buildPipeLayers() {
       paint: {
         'line-color': ['get', 'color'],
         'line-width': ['interpolate', ['linear'], ['coalesce', ['get', 'capacity'], 8], 0, 3, 10, 4, 50, 6, 150, 9],
-        'line-opacity': 0.12,
+        'line-opacity': PIPE_GLOW_OPACITY,
         'line-blur': 3
       }
     });
@@ -9826,7 +9883,7 @@ function buildPipeLayers() {
       paint: {
         'line-color': ['get', 'color'],
         'line-width': ['interpolate', ['linear'], ['coalesce', ['get', 'capacity'], 8], 0, 1.3, 10, 1.9, 50, 3, 150, 4.4],
-        'line-opacity': 0.85,
+        'line-opacity': PIPE_LINE_OPACITY,
         'line-dasharray': ['match', ['get', 'status'],
           'disrupted', ['literal', [0.4, 0.9]],
           'idle', ['literal', [3, 2]],
@@ -9852,10 +9909,10 @@ function buildPipeLayers() {
     TB_PIPE_FLOW_PHASES.forEach(function (offset, i) {
       pipeMap.addLayer({
         id: tbPipeFlowId(i), type: 'line', source: 'pipelines',
-        filter: ['==', ['get', 'status'], 'operational'],
+        filter: ['all', ['==', ['get', 'status'], 'operational'], ['==', ['get', 'dir'], 1]],
         layout: { 'line-cap': 'round' },
         paint: {
-          'line-color': ['get', 'color'],
+          'line-color': ['get', 'flow'],
           'line-width': ['interpolate', ['linear'], ['coalesce', ['get', 'capacity'], 8], 0, 1.6, 10, 2.2, 50, 3.4, 150, 4.8],
           'line-opacity': i === pipeFlowPhase ? 0.95 : 0,
           'line-dasharray': pipeFlowDashPattern(offset)
@@ -9883,11 +9940,13 @@ function buildPipeLayers() {
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       filter: ['==', ['get', 'idx'], -1],
       paint: {
-        'line-color': '#ffffff',
+        'line-color': TB_DARK_STYLES.indexOf(currentPipeStyle) >= 0 ? '#ffffff' : '#10243A',
         'line-width': ['interpolate', ['linear'], ['coalesce', ['get', 'capacity'], 8], 0, 3.5, 10, 4.5, 50, 6, 150, 8],
         'line-opacity': 0.55, 'line-blur': 0.5
       }
     });
+
+    tbAddPipeSelection(pipeMap);
 
     // V605: pump and compressor stations, drawn from zoom 4 over the lines.
     // Compressor = filled dot, pump = hollow dot, ringed in the pipeline's colour.
@@ -10034,7 +10093,7 @@ function animatePipeFlow(ts) {
 function pipeFitAll() {
   if (!pipeMap || !PIPE_DATA) return;
   const bounds = new mapboxgl.LngLatBounds();
-  PIPE_DATA.forEach(p => p.w.forEach(pt => bounds.extend(pt)));
+  PIPE_DATA.forEach(p => tbPipePts(p).forEach(pt => bounds.extend(pt)));
   pipeMap.fitBounds(bounds, { padding: 40, duration: 600 });
 }
 
@@ -10052,23 +10111,91 @@ function togglePipeStatus(status) {
 }
 function updatePipeCapRange(input) {
   minPipeCap = Number(input.value);
-  document.getElementById('filter-pipe-cap-val').textContent = minPipeCap.toLocaleString() + ' MMTPA';
+  document.getElementById('filter-pipe-cap-val').textContent = minPipeCap ? minPipeCap + ' million tonnes a year' : 'any';
   updatePipeFilter();
 }
 
+let pipeQuery = '', pipeCountry = '', pipeOperator = '', pipeSort = 'km', pipeListMax = 60, pipeSearchTimer = null;
+let _pipeIdxFor = null, _pipeIdx = null;   // search text and company keys, rebuilt when the data or the company list arrives
+const pipeFold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function pipeCompanies(p) { return (p.ci || []).map(id => CompanyStore.byId.get(id)).filter(Boolean); }
+function pipeIndex() {
+  const tag = CompanyStore.byId.size;
+  if (_pipeIdx && _pipeIdxFor === PIPE_DATA && _pipeIdx.tag === tag) return _pipeIdx;
+  _pipeIdxFor = PIPE_DATA;
+  _pipeIdx = { tag: tag, rows: PIPE_DATA.map(p => {
+    const cos = pipeCompanies(p);
+    return { t: pipeFold([p.n, (p.aka || []).join(' '), p.co, cos.map(c => c.n).join(' '), p.o, p.d, tbCountryName(p.cc), tbCountryName(p.cc2), tbPipeProduct(p), p.id].join(' | ')),
+             ops: cos.length ? cos.map(c => 'c:' + c.id) : (p.co ? ['t:' + p.co] : []) };
+  }) };
+  return _pipeIdx;
+}
+function pipeFillSelects() {
+  if (!PIPE_DATA || !document.getElementById('pipe-country')) return;
+  const X = pipeIndex(), C = new Map(), O = new Map(), inc = (m, k) => m.set(k, (m.get(k) || 0) + 1);
+  PIPE_DATA.forEach((p, i) => { new Set([p.cc, p.cc2].filter(Boolean)).forEach(c => inc(C, c)); new Set(X.rows[i].ops).forEach(o => inc(O, o)); });
+  const opName = k => k[0] === 'c' ? ((CompanyStore.byId.get(k.slice(2)) || {}).n || k.slice(2)) : k.slice(2);
+  const fill = (id, first, m, name, cur) => {
+    const rows = Array.from(m, ([k, n]) => [k, name(k), n]).sort((a, b) => a[1].localeCompare(b[1]));
+    const el = document.getElementById(id);
+    el.innerHTML = '<option value="">' + first + '</option>' + rows.map(r => '<option value="' + tbEsc(r[0]) + '">' + tbEsc(r[1].length > 70 ? r[1].slice(0, 68) + '…' : r[1]) + ' (' + r[2] + ')</option>').join('');
+    el.value = cur; return el.value === cur;
+  };
+  if (!fill('pipe-country', 'All countries', C, tbCountryName, pipeCountry)) pipeCountry = '';
+  if (!fill('pipe-operator', 'All companies', O, opName, pipeOperator)) pipeOperator = '';
+}
+function pipeDataArrived() { if (!PIPE_DATA || !PIPE_DATA.length) return; pipeFillSelects(); if (pipeMapLoaded) updatePipeFilter(); else { updatePipeStats(); renderPipelineList(); } }
+function pipeSearchInput(v) { clearTimeout(pipeSearchTimer); pipeSearchTimer = setTimeout(function () { pipeQuery = v; updatePipeFilter(); }, 180); }
+function setPipeCountry(v) { pipeCountry = v; updatePipeFilter(); if (v) pipeFitVisible(); }
+function setPipeOperator(v) { pipeOperator = v; updatePipeFilter(); if (v) pipeFitVisible(); }
+function setPipeSort(v) { pipeSort = v; pipeListMax = 60; renderPipelineList(); }
+function pipeFitVisible() {
+  const v = visiblePipelines(); if (!pipeMap || !pipeMapLoaded || !v.length) return;
+  const b = new mapboxgl.LngLatBounds(); v.forEach(p => tbPipePts(p).forEach(pt => b.extend(pt)));
+  pipeMap.fitBounds(b, { padding: 60, duration: 600, maxZoom: 9 });
+}
+function pipeFiltersOn() { return !!(pipeFold(pipeQuery).trim() || pipeCountry || pipeOperator || minPipeCap > 0 || activePipeCats.size !== PIPE_DEFAULT_CAT_N || activePipeStatuses.size !== PIPE_DEFAULT_STATUS_N); }
+function resetPipeFilters() {
+  clearTimeout(pipeSearchTimer); pipeQuery = pipeCountry = pipeOperator = ''; minPipeCap = 0;
+  ['gas','crude','product','lpg','other'].forEach(c => activePipeCats.add(c));
+  ['operational','construction','proposed','disrupted','idle','other'].forEach(c => activePipeStatuses.add(c));
+  document.querySelectorAll('[data-pipecat],[data-pipestatus]').forEach(el => el.classList.add('active'));
+  ['pipe-search', 'pipe-country', 'pipe-operator'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('filter-pipe-cap').value = 0; document.getElementById('filter-pipe-cap-val').textContent = 'any';
+  updatePipeFilter();
+}
+
+// Which pipelines pass the filters. skip = 'cat' or 'st' leaves that one out, for the counts on its buttons.
+function pipePasses(p, i, X, words, skip) {
+  if (skip !== 'cat' && !activePipeCats.has(p.cat)) return false;
+  if (skip !== 'st' && !activePipeStatuses.has(p.st)) return false;
+  if (pipeCountry && p.cc !== pipeCountry && p.cc2 !== pipeCountry) return false;
+  if (pipeOperator && X.rows[i].ops.indexOf(pipeOperator) < 0) return false;
+  if (minPipeCap > 0 && !((tbPipeTonnes(p) || 0) >= minPipeCap)) return false;
+  return words.every(w => X.rows[i].t.indexOf(w) >= 0);
+}
+function pipeWords() { return pipeFold(pipeQuery).split(/\s+/).filter(Boolean); }
 function visiblePipelines() {
-  return PIPE_DATA.filter(p =>
-    activePipeCats.has(p.cat) && activePipeStatuses.has(p.st) && (p.mt == null || p.mt >= minPipeCap)
-  );
+  if (!PIPE_DATA) return [];
+  const X = pipeIndex(), w = pipeWords();
+  return PIPE_DATA.filter((p, i) => pipePasses(p, i, X, w));
 }
 
 function updatePipeFilter() {
+  pipeListMax = 60;
+  updatePipeStats();
+  renderPipelineList();
   if (!pipeMapLoaded) return;
   const filter = ['all',
     ['in', ['get', 'cat'], ['literal', Array.from(activePipeCats)]],
     ['in', ['get', 'status'], ['literal', Array.from(activePipeStatuses)]],
-    ['>=', ['get', 'capacity'], minPipeCap]
+    ['>=', ['get', 'cap'], minPipeCap]
   ];
+  // Search, country and company are worked out here, so the map gets the list of matching lines.
+  if (pipeWords().length || pipeCountry || pipeOperator) {
+    const ids = visiblePipelines().map(p => PIPE_DATA.indexOf(p));
+    filter.push(ids.length ? ['match', ['get', 'idx'], ids, true, false] : ['==', ['get', 'idx'], -1]);
+  }
   // Ordinary lines exclude construction/proposed, which have their own dotted layers.
   const F = tbPipeLayerFilters(filter);
   pipeMap.setFilter('pipe-lines', F.base);
@@ -10092,10 +10219,8 @@ function updatePipeFilter() {
   // live flow), so combine the user's filter with that fixed condition rather than
   // overwrite it.
   TB_PIPE_FLOW_PHASES.forEach(function (o, i) {
-    if (pipeMap.getLayer(tbPipeFlowId(i))) pipeMap.setFilter(tbPipeFlowId(i), ['all', filter, ['==', ['get', 'status'], 'operational']]);
+    if (pipeMap.getLayer(tbPipeFlowId(i))) pipeMap.setFilter(tbPipeFlowId(i), ['all', filter, ['==', ['get', 'status'], 'operational'], ['==', ['get', 'dir'], 1]]);
   });
-  updatePipeStats();
-  renderPipelineList();
 }
 
 function updatePipeStats() {
@@ -10108,77 +10233,115 @@ function updatePipeStats() {
 function renderPipelineList() {
   const el = document.getElementById('pipeline-list');
   if (!el || !PIPE_DATA) return;
-  // The sidebar list starts empty (0) and only lists pipelines once a filter is set.
-  if (activePipeCats.size === PIPE_DEFAULT_CAT_N && activePipeStatuses.size === PIPE_DEFAULT_STATUS_N && !(minPipeCap > 0)) {
-    document.getElementById('pipe-count').textContent = '(0)';
-    el.innerHTML = '<div class="list-empty-hint" style="padding:14px 10px;color:var(--muted,#7d9388);font-size:12px;line-height:1.5;">Choose a product, status or minimum capacity to list pipelines.</div>';
-    return;
+  const X = pipeIndex(), w = pipeWords(), vis = [], nc = {}, ns = {};
+  let noCap = 0;
+  PIPE_DATA.forEach((p, i) => {
+    if (pipePasses(p, i, X, w)) vis.push(i);
+    if (pipePasses(p, i, X, w, 'cat')) nc[p.cat] = (nc[p.cat] || 0) + 1;
+    if (pipePasses(p, i, X, w, 'st')) ns[p.st] = (ns[p.st] || 0) + 1;
+    if (!tbPipeTonnes(p)) noCap++;
+  });
+  document.querySelectorAll('[data-pln]').forEach(e => { const k = e.dataset.pln.split(':'); e.textContent = ((k[0] === 'pipecat' ? nc : ns)[k[1]] || 0).toLocaleString(); });
+  document.getElementById('pipe-count').textContent = vis.length.toLocaleString();
+  document.getElementById('pipe-reset').style.display = pipeFiltersOn() ? '' : 'none';
+  const cn = document.getElementById('pipe-cap-note'); cn.style.display = minPipeCap > 0 ? '' : 'none';
+  cn.textContent = 'Hides ' + noCap.toLocaleString() + ' pipelines with no known capacity. Gas is compared by approximate weight.';
+  if (!vis.length) {
+    el.innerHTML = '<div class="pl-hint" style="padding:12px 10px;">No pipeline matches these filters. Try a shorter search, or clear all filters.</div>'; return;
   }
-  const visible = visiblePipelines();
-  document.getElementById('pipe-count').textContent = `(${visible.length})`;
-  el.innerHTML = visible.map((p, i) => {
-    const idx = PIPE_DATA.indexOf(p);
-    return `
-    <div class="terminal-item" data-idx="${idx}" onclick="selectPipelineFromList(${idx})">
-      <div class="ti-name">${p.n}</div>
-      <div class="ti-meta">
-        <span>📍 ${p.o}</span>
-      </div>
-      <div class="ti-cap">${p.km ? Math.round(p.km).toLocaleString()+'km' : '—'} · ${p.mt ? p.mt+' MMTPA' : '—'} <span class="ti-type" style="color:${PIPE_COLORS[p.cat]||PIPE_COLORS.other};">● ${p.cat}</span>${PIPE_DEV_STATUSES.indexOf(p.st) >= 0 ? ` <span class="ti-type" style="color:${PIPE_DEV_COLOR};">··· ${p.st === 'proposed' ? 'proposed' : 'under construction'}</span>` : ''}</div>
+  const D = PIPE_DATA, nm = (a, b) => D[a].n.localeCompare(D[b].n), num = f => (a, b) => (f(D[b]) || 0) - (f(D[a]) || 0) || nm(a, b);
+  vis.sort({ km: num(p => p.km), cap: num(tbPipeTonnes), name: nm, new: num(p => p.yr), upd: (a, b) => String(D[b].stAsOf || '').localeCompare(String(D[a].stAsOf || '')) || nm(a, b) }[pipeSort]);
+  el.innerHTML = vis.slice(0, pipeListMax).map(idx => {
+    const p = D[idx], e = tbEsc, cos = pipeCompanies(p), who = p.co || cos.map(c => c.n).join(', ');
+    const land = Array.from(new Set([p.cc, p.cc2].filter(Boolean))).map(tbCountryName).join(' to ');
+    const extra = pipeSort === 'cap' ? tbPipeCapText(p)[0] : pipeSort === 'upd' ? (p.stAsOf ? 'checked ' + tbPipeDate(p.stAsOf) : '') : pipeSort === 'new' ? (p.yr || '') : '';
+    return `<div class="terminal-item${idx === pipeSelectedIdx ? ' active' : ''}" role="button" tabindex="0" data-idx="${idx}" onclick="selectPipelineFromList(${idx})" onkeydown="tbKeyClick(event)">
+      <div class="ti-name">${e(p.n)}</div>
+      <div class="ti-meta">${e([land, who].filter(Boolean).join(' · '))}</div>
+      <div class="ti-cap"><span class="pl-dot" style="background:${PIPE_COLORS[p.cat] || PIPE_COLORS.other};"></span>${e([tbPipeProduct(p), p.km ? tbPipeNum(Math.round(p.km)) + ' km' : '', extra].filter(Boolean).join(' · '))}${p.st !== 'operational' ? ` · <span style="color:${PIPE_STATUS_COLOR[p.st] || ''};font-weight:600;">${e(PIPE_STATUS_LABEL[p.st] || p.st)}</span>` : ''}</div>
     </div>`;
-  }).join('');
+  }).join('') + (vis.length > pipeListMax ? '<button type="button" class="pl-reset" style="margin:6px 12px 14px;" onclick="pipeListMax+=60;renderPipelineList()">Show ' + Math.min(60, vis.length - pipeListMax) + ' more of ' + (vis.length - pipeListMax).toLocaleString() + '</button>' : '');
 }
 
-function selectPipelineFromList(idx) {
-  const p = PIPE_DATA[idx];
-  if (!p || !p.w || !p.w.length) return;
-  openPipePopup(idx, null);
+function zoomToPipe(idx) {
+  const p = PIPE_DATA && PIPE_DATA[idx];
+  if (!p || !p.w || !p.w.length || !pipeMap) return;
   if (p.w.length === 1) { pipeMap.flyTo({ center: p.w[0], zoom: Math.max(pipeMap.getZoom(), 5.5), duration: 700 }); return; }
   const bounds = new mapboxgl.LngLatBounds();
-  p.w.forEach(pt => bounds.extend(pt));
-  pipeMap.fitBounds(bounds, { padding: 80, duration: 600 });
+  tbPipePts(p).forEach(pt => bounds.extend(pt));
+  // Keep the line clear of the card on the left and the legend on the right when there is room for that.
+  const W = pipeMap.getContainer().clientWidth, H = pipeMap.getContainer().clientHeight;
+  const pad = (W > 960 && H > 300) ? { left: 440, right: 320, top: 70, bottom: 70 } : W > 700 ? { left: 430, right: 40, top: 70, bottom: 70 } : 40;
+  pipeMap.fitBounds(bounds, { padding: pad, duration: 600, maxZoom: 12 });
+}
+function selectPipelineFromList(idx) {
+  if (!PIPE_DATA[idx]) return;
+  openPipePopup(idx, null);
+  zoomToPipe(idx);
 }
 
+// Places along the line. Some records hold every stop in the destination ("A → B → C"), often repeating the start.
+function tbPipeStops(p) {
+  const stops = String(p.d || '').split(/\s*→\s*/).filter(Boolean), o = String(p.o || '').trim();
+  const key = s => pipeFold(s).split(/[^a-z0-9]+/).filter(x => x.length > 2).slice(0, 2).join(' ');
+  if (o && !(stops.length > 1 && key(stops[0]) === key(o))) stops.unshift(o);
+  else if (o && stops.length > 1 && o.length > stops[0].length) stops[0] = o;
+  return { stops: stops, from: !!o };
+}
 function openPipePopup(idx, lngLat) {
   const p = PIPE_DATA[idx];
   if (!p) return;
   pipeSelectedIdx = idx;
-  document.getElementById('pp-name').textContent = p.n;
-  document.getElementById('pp-company').textContent = p.co || '';
-  { const v = document.getElementById('pp-vc'); if (v) v.innerHTML = tbVcHtml(p.sg || 'Midstream'); }
-  const ppl = document.getElementById('pp-legal');
-  if (ppl) {
-    const cos = (p.ci || []).map(id => CompanyStore.byId.get(id)).filter(Boolean);
-    ppl.style.display = (cos.length || p.v) ? 'block' : 'none';
-    ppl.innerHTML = cos.length ? 'Company: ' + cos.map(c => tbCompanyLink(c) + tbVerifiedMark(c.v)).join('; ')
-      : ((p.v && tbIsAdminUser()) ? 'Operator matched to an official company register' : '');
+  pipeShowSelected();
+  const e = tbEsc, $ = id => document.getElementById(id), col = PIPE_COLORS[p.cat] || PIPE_COLORS.other;
+  document.querySelectorAll('#pipeline-list .terminal-item').forEach(x => x.classList.toggle('active', +x.dataset.idx === idx));
+  $('pp-name').textContent = p.n;
+  const land = Array.from(new Set([p.cc, p.cc2].filter(Boolean))).map(tbCountryName).join(' to ');
+  $('pp-chips').innerHTML = '<span><span class="pl-dot" style="background:' + col + ';"></span>' + e(tbPipeProduct(p)) + '</span>' + (land ? '<span>' + e(land) + '</span>' : '');
+  const cos = pipeCompanies(p);
+  $('pp-company').textContent = p.co ? 'Owner or operator: ' + p.co : (cos.length ? '' : 'Owner or operator not stated in the source');
+  $('pp-legal').innerHTML = cos.length ? 'Company page' + (cos.length > 1 ? 's' : '') + ': ' + cos.map(c => tbCompanyLink(c) + tbVerifiedMark(c.v) + (p.cr && p.cr[c.id] ? ' <span class="pl-dim">(' + e(p.cr[c.id]) + ')</span>' : '')).join('; ') : '';
+  $('pp-aka').textContent = p.aka && p.aka.length ? 'Also known as: ' + p.aka.join('; ') : '';
+  $('pp-vc').innerHTML = tbVcHtml(p.sg || 'Midstream');
+  // Status: one plain word, the detail, what is known and when it was checked.
+  const S = tbPipeStatus(p), sc = PIPE_STATUS_COLOR[p.st] || '#6B7A8F';
+  $('pp-status').style.setProperty('--pl-c', sc);
+  $('pp-status').innerHTML = '<b style="color:' + sc + ';">' + e(S[0]) + '</b>' + (S[1] ? ' · ' + e(S[1]) : '')
+    + (p.stNote ? '<div>' + e(p.stNote) + '</div>' : '') + (p.stAsOf ? '<div class="pl-sub">Status as of ' + e(tbPipeDate(p.stAsOf)) + '</div>' : '');
+  const cap = tbPipeCapText(p), stat = (l, v, s) => '<div class="popup-stat"><div class="popup-stat-label">' + l + '</div><div class="popup-stat-value">' + e(v) + '</div>' + (s ? '<div class="pl-sub">' + e(s) + '</div>' : '') + '</div>';
+  $('pp-stats').innerHTML = stat('Length', p.km ? tbPipeNum(p.km) + ' km' : 'Not known')
+    + (p.yr ? stat('In service since', p.yr) : p.yp ? stat('Planned start', p.yp) : stat(PIPE_DEV_STATUSES.indexOf(p.st) >= 0 ? 'Planned start' : 'In service since', 'Not known'))
+    + '<div style="grid-column:1/-1;">' + stat('Capacity', cap[0], cap[1]) + '</div>';
+  const R = tbPipeStops(p), nPt = (p.w || []).length, known = tbPipeDirKnown(p);
+  $('pp-route').innerHTML = (R.stops.length ? (R.from ? '' : 'To ') + R.stops.map(e).join(' <span class="pl-dim">' + (known ? '→' : p.rev ? '↔' : '–') + '</span> ') : 'Start and end points are not stated in the source.')
+    + (p.rev ? '<div>Has run in both directions.</div>' : '')
+    + (known ? '<div class="pl-sub">On the map, the open circle is the start and the solid dot is the end.</div>' : (p.wm && p.wm.length > 1) ? '<div class="pl-sub">Drawn with its branches, so no single flow direction is shown.</div>' : (nPt > 1 && !p.rev) ? '<div class="pl-sub">Flow direction not confirmed.</div>' : '')
+    + '<div class="pl-sub">' + (nPt === 1 ? 'Shown as one marker, because the source gives no single route.' : p.routeSrc ? 'Map route: ' + e(p.routeSrc) + (p.rpart ? '. ' + e(p.rpart) : '') : nPt === 2 ? 'Approximate route: a straight line between its two ends.' : tbPipeApprox(p) ? 'Approximate route.' : '') + '</div>';
+  $('pp-zoom').style.display = nPt ? '' : 'none';
+  $('pp-zoom').textContent = nPt === 1 ? 'Show on the map' : 'Show the whole line';
+  { const box = $('pp-stations'), sta = p.sta || [];
+    box.style.display = sta.length ? 'block' : 'none';
+    const c = sta.filter(s => s.k === 'compressor').length, np = sta.length - c;
+    const head = [c ? c + ' compressor' : '', np ? np + ' pump' : ''].filter(Boolean).join(', ') + ' station' + (sta.length > 1 ? 's' : '');
+    box.innerHTML = sta.length ? '<div class="popup-products-label">Stations on this line (' + head + ')</div>'
+      + '<div style="font-size:12px;line-height:1.6;margin-top:4px;max-height:132px;overflow:auto;">'
+      + sta.map((s, j) => '<div><span class="tb-sta-key ' + (s.k === 'compressor' ? 'tb-sta-key-c' : 'tb-sta-key-p') + '" style="border-color:' + col + ';"></span><a href="javascript:void(0)" onclick="showPipeStation(' + idx + ',' + j + ',true)">' + e(s.n) + '</a>' + (s.st ? ' <span class="pl-sub">' + e(s.st) + '</span>' : '') + '</div>').join('')
+      + '</div><div class="pl-sub" style="margin-top:3px;">Stations from OGIM v3.0 (EDF/MethaneSAT, CC BY 4.0) that sit on this route.</div>' : '';
   }
-  document.getElementById('pp-length').textContent = p.km ? Math.round(p.km).toLocaleString() + ' km' : '—';
-  document.getElementById('pp-cap').textContent = p.mt ? p.mt + ' MMTPA' : '—';
-  document.getElementById('pp-year').textContent = p.yr || '—';
-  document.getElementById('pp-status').textContent = p.sr || p.st;
-  document.getElementById('pp-status').style.color = PIPE_DEV_STATUSES.indexOf(p.st) >= 0 ? PIPE_DEV_COLOR : '';
-  document.getElementById('pp-route').textContent = (p.o || '') + (p.d ? ' → ' + p.d : '');
-  { const box = document.getElementById('pp-stations'), sta = p.sta || [];
-    if (box) {
-      box.style.display = sta.length ? 'block' : 'none';
-      const nc = sta.filter(function (s) { return s.k === 'compressor'; }).length, np = sta.length - nc;
-      const head = [nc ? nc + ' compressor' : '', np ? np + ' pump' : ''].filter(Boolean).join(', ') + ' station' + (sta.length > 1 ? 's' : '');
-      const ring = PIPE_COLORS[p.cat] || PIPE_COLORS.other;
-      box.innerHTML = sta.length ? '<div class="popup-products-label">Stations on this line (' + head + ')</div>'
-        + '<div style="font-size:12px;line-height:1.6;margin-top:4px;max-height:132px;overflow:auto;">'
-        + sta.map(function (s, j) { return '<div><span class="tb-sta-key ' + (s.k === 'compressor' ? 'tb-sta-key-c' : 'tb-sta-key-p') + '" style="border-color:' + ring + ';"></span><a href="javascript:void(0)" onclick="showPipeStation(' + idx + ',' + j + ',true)">' + tbEsc(s.n) + '</a>' + (s.st ? ' <span style="opacity:.7;font-size:10px;">' + tbEsc(s.st) + '</span>' : '') + '</div>'; }).join('')
-        + '</div><div style="font-size:10px;opacity:.7;margin-top:3px;">Stations from OGIM v3.0 (EDF/MethaneSAT, CC BY 4.0) that sit on this route.</div>' : '';
-    }
-  }
-  document.getElementById('pp-notes').innerHTML = tbNotesHtml(p, { prefix: p.rev ? '↔ This pipeline has run in reverse or both ways; the arrow shows its designed or main direction.' : '', admin: 'p' + idx });
-  document.getElementById('pipe-popup').style.display = 'block';
-  try { tbSetHash('#/pipeline/' + tbPipeKeys()[idx], 'replace'); } catch (e) {}
+  // The status box already carries the status note, so the notes below do not repeat it.
+  let sm = p.sm || ''; if (p.stNote && sm.indexOf(p.stNote) === 0) sm = sm.slice(p.stNote.length).trim();
+  let mo = p.mo || ''; if (p.stNote) mo = mo.replace(/Status, [^:]{4,12}: /, '').replace(p.stNote, '').trim();
+  if (!sm && mo) { sm = mo.replace(/^Earlier note: /, ''); mo = ''; }
+  $('pp-notes').innerHTML = tbNotesHtml(Object.assign({}, p, { sm: sm, mo: mo, ra: false }), { admin: 'p' + idx });
+  $('pipe-popup').style.display = 'block'; $('pipe-popup').scrollTop = 0;
+  try { tbSetHash('#/pipeline/' + tbPipeKeys()[idx], 'replace'); } catch (err) {}
 }
 function closePipePopup() {
   document.getElementById('pipe-popup').style.display = 'none';
   if (/^#\/pipeline\//.test(location.hash)) tbDetailClosed();
   pipeSelectedIdx = null;
+  pipeShowSelected();
+  document.querySelectorAll('#pipeline-list .terminal-item.active').forEach(x => x.classList.remove('active'));
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -10803,7 +10966,7 @@ const TB_MASTER_GROUPS = [
   { key: 'termProcess',  label: 'Process plants (refineries, gas, chemicals)', color: '#C0392B' },
   { key: 'termFloating', label: 'Floating production units (FPSO, FLNG)', color: '#A86B00' },
   { key: 'approx',       label: 'Ring terminals with approximate positions', color: 'transparent', ring: '#A86B00' },
-  { key: 'pipeOp',       label: 'Pipelines in service',             color: '#C8571B' },
+  { key: 'pipeOp',       label: 'Pipelines in service (coloured by product)', color: 'linear-gradient(90deg,#A86B00 33%,#B92B20 33% 66%,#2F6BDE 66%)' },
   { key: 'pipeDev',      label: 'Pipelines proposed / under construction', color: PIPE_DEV_COLOR },
   { key: 'rigs',         label: 'Rigs and platforms',               color: '#0B7A85' },
   { key: 'fields',       label: 'Oil fields',                       color: '#2E78B7' },
@@ -10902,12 +11065,13 @@ function buildMasterLayers() {
   // Pipelines (same look as the pipeline tracker, without the flow animation)
   M.addSource('pipelines', { type: 'geojson', data: pipeToGeoJSON(PIPE_DATA), lineMetrics: true });
   const capW = function (a, b, c, d) { return ['interpolate', ['linear'], ['coalesce', ['get', 'capacity'], 8], 0, a, 10, b, 50, c, 150, d]; };
-  add({ id: 'm-pipe-glow', type: 'line', source: 'pipelines', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': capW(3, 4, 6, 9), 'line-opacity': 0.12, 'line-blur': 3 } });
+  add({ id: 'm-pipe-glow', type: 'line', source: 'pipelines', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': capW(3, 4, 6, 9), 'line-opacity': PIPE_GLOW_OPACITY, 'line-blur': 3 } });
   add({ id: 'm-pipe-line', type: 'line', source: 'pipelines', layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': ['get', 'color'], 'line-width': capW(1.3, 1.9, 3, 4.4), 'line-opacity': 0.9,
+    paint: { 'line-color': ['get', 'color'], 'line-width': capW(1.3, 1.9, 3, 4.4), 'line-opacity': PIPE_LINE_OPACITY,
       'line-dasharray': ['match', ['get', 'status'], 'disrupted', ['literal', [0.4, 0.9]], 'idle', ['literal', [3, 2]], ['literal', [1, 0]]] } });
   tbPipeDevLayerSpecs().forEach(add);
-  add({ id: 'm-pipe-hover', type: 'line', source: 'pipelines', filter: ['==', ['get', 'idx'], -1], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': capW(3.5, 4.5, 6, 8), 'line-opacity': 0.55 } });
+  add({ id: 'm-pipe-hover', type: 'line', source: 'pipelines', filter: ['==', ['get', 'idx'], -1], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': light ? '#10243A' : '#ffffff', 'line-width': capW(3.5, 4.5, 6, 8), 'line-opacity': 0.55 } });
+  try { tbAddPipeSelection(M); } catch (e) { console.warn('master selection', e); }
   add({ id: 'm-pipe-hit', type: 'line', source: 'pipelines', paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 18 } });
   // Oil-field points (fields without an outline)
   M.addSource('m-field-points', { type: 'geojson', data: rigFieldPointGeoJSON() });
@@ -10964,7 +11128,7 @@ function tbMasterApplyFilters() {
   const pt = ['==', ['geometry-type'], 'Point'];
   ['pipe-net-glow', 'pipe-net-pt', 'pipe-net-hit'].forEach(function (id) { filt(id, ['all', pt, sf]); });
   filt('pipe-net-hover', ['all', pt, ['==', ['get', 'idx'], -1]]);
-  filt('m-pipe-hit', ['all', ['==', ['geometry-type'], 'LineString'], sf]);
+  filt('m-pipe-hit', ['all', ['!=', ['geometry-type'], 'Point'], sf]);
   filt('m-pipe-hover', ['==', ['get', 'idx'], -1]);
 }
 // A whole layer (pipelines, rigs or fields) shows when any of its records' value chain is switched on.
@@ -11030,7 +11194,7 @@ function tbMasterInBounds() {
   const b = masterMap.getBounds(), w = b.getWest(), e = b.getEast(), s = b.getSouth(), n = b.getNorth();
   const inb = function (lng, lat) { if (!(lat >= s && lat <= n)) return false; if (e - w >= 360) return true; let x = lng; while (x < w) x += 360; while (x > w + 360) x -= 360; return x <= e; };
   (terminals || []).forEach(function (t) { if (tbVcTerminalOk(t) && inb(t.lng, t.lat)) { out[tbTermGroup(t)].push(t); if (t.posAcc === 'town' || t.posAcc === 'grid') out.approx.push(t); } });
-  (PIPE_DATA || []).forEach(function (p, i) { if (tbVcOk(p.sg) && (p.w || []).some(function (pt) { return inb(pt[0], pt[1]); })) out[tbPipeIsDev(p) ? 'pipeDev' : 'pipeOp'].push(i); });
+  (PIPE_DATA || []).forEach(function (p, i) { if (tbVcOk(p.sg) && tbPipePts(p).some(function (pt) { return inb(pt[0], pt[1]); })) out[tbPipeIsDev(p) ? 'pipeDev' : 'pipeOp'].push(i); });
   (RIG_DATA || []).forEach(function (r, i) { if (tbVcOk(r.sg) && inb(r.lng, r.lat)) out.rigs.push(i); });
   (RIG_FIELDS || []).forEach(function (f, i) { if (tbVcOk(f.sg) && inb(f.lng, f.lat)) out.fields.push(i); });
   (RIG_BASINS || []).forEach(function (bs) { if (inb(bs.lng, bs.lat)) out.basins.push(bs); });
@@ -11126,7 +11290,7 @@ function masterFocus(go) {
   tbMasterCloseCards();
   if (k === 't') { const t = (terminals || []).find(function (x) { return String(x.id) === id; }); if (t) { fly(t.lng, t.lat, 9); showPopup(t); } return; }
   if (k === 'p') { const i = +id, p = PIPE_DATA[i]; if (!p) return; openPipePopup(i, null);
-    if (masterMap) { if (p.w.length === 1) fly(p.w[0][0], p.w[0][1], 6); else { const b = new mapboxgl.LngLatBounds(); p.w.forEach(function (pt) { b.extend(pt); }); masterMap.fitBounds(b, { padding: 80, duration: 700 }); } } return; }
+    if (masterMap) { if (p.w.length === 1) fly(p.w[0][0], p.w[0][1], 6); else { const b = new mapboxgl.LngLatBounds(); tbPipePts(p).forEach(function (pt) { b.extend(pt); }); masterMap.fitBounds(b, { padding: 80, duration: 700 }); } } return; }
   if (k === 'r') { const i = +id, r = RIG_DATA[i]; if (r) { fly(r.lng, r.lat, 9); openRigPopup(i, [r.lng, r.lat]); } return; }
   if (k === 'f') { const i = +id, f = RIG_FIELDS[i]; if (f) { fly(f.lng, f.lat, 8); if (masterMap) tbMasterMapPopup([f.lng, f.lat], tbFieldPopupHTML(f)); } }
 }
@@ -11288,5 +11452,398 @@ function tbState(kind, title, text, action) {
 #companies-panel { padding: 24px; }
 #companies-panel .co-table { background: var(--surface); }
 </style>
+<!-- UI2 (29 Dec 2026): zoomable Mapbox globe, clustered markers, side panel that follows the map, quick search -->
+<style>
+#globe-gl { position: absolute; inset: 0; }
+#globe-gl .mapboxgl-ctrl-bottom-left, #globe-gl .mapboxgl-ctrl-bottom-right { z-index: 4; }
+#globe-ctl { display: none; }
+#globe-panel.gl #globe-ctl { display: flex; }
+#globe-panel.gl .globe-overlay-top { right: 64px; left: 12px; align-items: flex-start; padding: 0; }
+#globe-panel.gl .cat-chip-row { justify-content: flex-start; max-width: 620px; }
+.tb-look { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 6; display: none; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(12,26,34,.72); border: 1px solid rgba(255,255,255,.16); }
+#globe-panel.gl .tb-look { display: inline-flex; }
+.tb-look button { border: 0; background: none; color: rgba(255,255,255,.78); font: 600 12px var(--font-display); padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+.tb-look button:hover { color: #fff; }
+.tb-look button.on { background: #fff; color: #172B4D; }
+/* Hover label on facility markers */
+.tb-tip .mapboxgl-popup-content { background: #10243A; color: #fff; padding: 8px 11px; border-radius: 9px; font: 500 12px/1.4 var(--font-display); box-shadow: 0 8px 24px -8px rgba(0,0,0,.45); pointer-events: none; }
+.tb-tip .mapboxgl-popup-tip { border-top-color: #10243A !important; border-bottom-color: #10243A !important; opacity: .98; }
+.tb-tip small { display: block; color: rgba(255,255,255,.72); font-size: 11px; font-weight: 400; }
+/* Side panel list */
+.tv-head { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 16px 6px; font-size: 13px; font-weight: 600; color: var(--text); }
+.tv-head span { font-weight: 500; color: var(--text-dim); font-size: 12px; font-variant-numeric: tabular-nums; }
+.tv-back { border: 0; background: none; padding: 12px 16px 0; font: 600 12px var(--font-display); color: var(--accent); cursor: pointer; }
+.tv-note { padding: 0 16px 8px; font-size: 12px; line-height: 1.45; color: var(--text-dim); }
+.tv-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; width: 100%; padding: 8px 16px; border: 0; background: none; text-align: left; cursor: pointer; font: 13px var(--font-display); color: var(--text); }
+.tv-row:hover, .tv-row:focus-visible { background: var(--surface2); outline: none; }
+.tv-row b { font-weight: 500; }
+.tv-row span { color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.tv-row i { grid-column: 1 / -1; height: 3px; border-radius: 2px; background: var(--surface2); overflow: hidden; }
+.tv-row i::before { content: ''; display: block; height: 100%; width: var(--w); background: var(--accent2); border-radius: 2px; }
+.tv-more { margin: 8px 16px 14px; padding: 9px; width: calc(100% - 32px); border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--accent); font: 600 12px var(--font-display); cursor: pointer; }
+.tv-more:hover { background: var(--surface2); }
+/* Map style picker: one button until opened */
+.tb-sw:not(.open) .tb-sw-opt:not(.active) { display: none !important; }
+.tb-sw .tb-sw-opt.active::after { content: ' \25BE'; opacity: .8; }
+.tb-sw.open { background: rgba(255,255,255,.96); padding: 8px; border-radius: 12px; box-shadow: var(--shadow-raised); }
+/* Legends fold away */
+.tb-leg-btn { display: flex; width: 100%; justify-content: space-between; gap: 14px; align-items: center; border: 0; background: none; padding: 0; font: 600 12px var(--font-display); color: var(--text); cursor: pointer; }
+.map-legend:not(.tb-min) .tb-leg-btn { margin-bottom: 10px; }
+.map-legend.tb-min { min-width: 0 !important; width: auto !important; }
+.map-legend.tb-min > *:not(.tb-leg-btn) { display: none !important; }
+/* Quick search */
+.tb-find { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text-dim); font: 500 13px var(--font-display); cursor: pointer; }
+.tb-find:hover { border-color: var(--accent); color: var(--text); }
+.tb-find kbd { font: 600 11px var(--font-display); color: var(--text-dim); background: var(--surface2); border-radius: 5px; padding: 2px 6px; }
+#tbPal { position: fixed; inset: 0; z-index: 5000; background: rgba(23,43,77,.38); display: none; justify-content: center; align-items: flex-start; padding: 11vh 16px 16px; }
+#tbPal.on { display: flex; }
+#tbPal .box { width: 620px; max-width: 100%; max-height: 70vh; display: flex; flex-direction: column; background: var(--surface); border-radius: 16px; box-shadow: var(--shadow-raised); overflow: hidden; }
+#tbPal input { border: 0; outline: 0; padding: 18px 20px; font: 400 17px var(--font-display); color: var(--text); background: none; border-bottom: 1px solid var(--border); }
+#tbPalRes { overflow-y: auto; padding: 6px 0 10px; }
+#tbPalRes h5 { margin: 0; padding: 10px 20px 4px; font: 600 12px var(--font-display); color: var(--text-dim); }
+.tb-pr { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; width: 100%; border: 0; background: none; text-align: left; padding: 8px 20px; font: 500 14px var(--font-display); color: var(--text); cursor: pointer; }
+.tb-pr small { color: var(--text-dim); font-size: 12px; font-weight: 400; text-align: right; flex-shrink: 0; max-width: 45%; }
+.tb-pr.on { background: var(--surface2); }
+.tb-pal-empty { padding: 18px 20px; color: var(--text-dim); font: 14px/1.5 var(--font-display); }
+@media (max-width: 1080px) { .tb-find span, .tb-find kbd { display: none; } .tb-find { width: 40px; flex: 0 0 40px; justify-content: center; padding: 0; } }
+@media (max-width: 860px) {
+  #globe-panel .globe-overlay-top { gap: 6px; }
+  #globe-panel .cat-chip-row { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; justify-content: flex-start; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  #globe-panel .cat-chip-row::-webkit-scrollbar { display: none; }
+  #tbPal { padding: 0; } #tbPal .box { height: 100%; max-height: none; border-radius: 0; }
+  .tb-look { bottom: 34px; }
+  #globe-panel.gl .globe-overlay-top > * { max-width: 100%; }
+  #globe-panel.gl .cat-chip-row { width: 100%; }
+  header .logo-name { font-size: 20px; } header .logo-icon { width: 38px; height: 38px; } header .logo { gap: 8px; } header .header-right { gap: 8px; }
+}
+@media (max-width: 480px) { header { padding: 0 12px; column-gap: 10px; } header .logo-name { font-size: 18px; } header .logo-icon { width: 32px; height: 32px; } #userPill { padding: 4px 6px; } #userPill #pillAvatar { display: none; } }
+</style>
+<script>
+(function () {
+  'use strict';
+  const CATS = Object.keys(FACILITY_CATEGORIES), esc = tbLegalEsc, $ = id => document.getElementById(id);
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches, HOVER = matchMedia('(hover: hover)').matches;
+  const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
+  const FC = f => ({ type: 'FeatureCollection', features: f });
+
+  // ── MARKERS ── one set of layers for the Map view and the globe.
+  // Far out, facilities are grouped into rings: the number is the count and the ring shows the mix of facility types.
+  // Closer in they become single dots: colour = type, size = capacity, growing gently with zoom.
+  function feature(t) {
+    const k = facilityCategory(t);
+    if (categoryVisible[k] === false || !isFinite(t.lat) || !isFinite(t.lng)) return null;
+    return { type: 'Feature', geometry: { type: 'Point', coordinates: [+t.lng, +t.lat] },
+      properties: { id: t.id, name: t.name, cat: CATS.indexOf(k), color: getTypeColor(t), size: tbMarkerSizeFor(t), cap: Number(t.cap) || 0 } };
+  }
+  const toData = list => FC((list || []).map(feature).filter(Boolean));
+  const RADIUS = m => ['interpolate', ['linear'], ['zoom'], 1, ['*', ['get', 'size'], 0.26 * m], 4, ['*', ['get', 'size'], 0.36 * m], 8, ['*', ['get', 'size'], 0.58], 13, ['*', ['get', 'size'], 0.9]];
+  const STROKE = ['interpolate', ['linear'], ['zoom'], 1, 0.5, 5, 1, 9, 1.6];
+
+  // Ring pictures are drawn on demand; the picture id carries the numbers: dn|<dark>|<count>|<n per type>...
+  function ringImage(id) {
+    const p = id.split('|'), dark = p[1] === '1', n = +p[2], parts = p.slice(3).map(Number), sum = parts.reduce((a, b) => a + b, 0) || 1;
+    const r = n < 10 ? 14 : n < 50 ? 17 : n < 200 ? 21 : n < 1000 ? 25 : 30, R = 2, w = (r + 3) * 2 * R, c = document.createElement('canvas');
+    c.width = c.height = w; const x = c.getContext('2d'), m = w / 2, th = r * 0.24 * R;
+    x.beginPath(); x.arc(m, m, r * R, 0, 7); x.fillStyle = dark ? 'rgba(9,22,30,.94)' : 'rgba(255,255,255,.96)'; x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 5; x.fill(); x.shadowBlur = 0;
+    let a = -Math.PI / 2; x.lineWidth = th;
+    parts.forEach((v, i) => { if (!v) return; const b = a + v / sum * Math.PI * 2; x.beginPath(); x.arc(m, m, r * R - th / 2, a, b); x.strokeStyle = FACILITY_CATEGORIES[CATS[i]].color; x.stroke(); a = b; });
+    const s = n < 1000 ? String(n) : n < 10000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : Math.round(n / 1000) + 'k';
+    x.fillStyle = dark ? '#fff' : '#172B4D'; x.font = '600 ' + Math.round((s.length > 3 ? r * 0.6 : r * 0.7) * R) + 'px Inter, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(s, m, m + R * 0.5);
+    return { width: w, height: w, data: x.getImageData(0, 0, w, w).data };
+  }
+  function addFacilityLayers(map, src, pts, dark, data) {
+    const cp = {}; CATS.forEach((k, i) => { cp['c' + i] = ['+', ['case', ['==', ['get', 'cat'], i], 1, 0]]; });
+    if (!map._tbRing) {
+      map._tbRing = new Set();
+      map.on('styleimagemissing', e => { if (String(e.id).indexOf('dn|') !== 0 || map.hasImage(e.id)) return; map.addImage(e.id, ringImage(e.id), { pixelRatio: 2 }); map._tbRing.add(e.id); });
+      map.on('idle', () => { // drop pictures that are no longer on screen
+        if (map._tbRing.size < 500 || !map.getSource(src)) return;
+        const used = new Set(map.querySourceFeatures(src, { filter: ['has', 'point_count'] }).map(f => ringId(f.properties, map._tbDark)));
+        map._tbRing.forEach(id => { if (!used.has(id)) { if (map.hasImage(id)) map.removeImage(id); map._tbRing.delete(id); } });
+      });
+    }
+    map._tbDark = dark;
+    map.addSource(src, { type: 'geojson', data: data, cluster: true, clusterRadius: 46, clusterMaxZoom: 6, clusterMinPoints: 5, clusterProperties: cp });
+    map.addSource(src + '-sel', { type: 'geojson', data: FC([]) });
+    map.addLayer({ id: src + '-halo', type: 'circle', source: src + '-sel', paint: { 'circle-radius': 17, 'circle-color': '#FFD84A', 'circle-opacity': 0.28, 'circle-stroke-width': 2.5, 'circle-stroke-color': '#FFD84A' } });
+    map.addLayer({ id: pts, type: 'circle', source: src, filter: ['!', ['has', 'point_count']], layout: { 'circle-sort-key': ['-', 0, ['get', 'size']] },
+      paint: { 'circle-radius': RADIUS(1.15), 'circle-color': ['get', 'color'], 'circle-opacity': 0.95, 'circle-stroke-width': STROKE, 'circle-stroke-color': '#FFFFFF' } });
+    const id = ['concat', 'dn|' + (dark ? 1 : 0) + '|', ['to-string', ['get', 'point_count']]]; CATS.forEach((k, i) => id.push('|', ['to-string', ['get', 'c' + i]]));
+    map.addLayer({ id: src + '-rings', type: 'symbol', source: src, filter: ['has', 'point_count'], layout: { 'icon-image': id, 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'symbol-sort-key': ['get', 'point_count'] } });
+    try {
+      map.addLayer({ id: src + '-names', type: 'symbol', source: src, minzoom: 9.5, filter: ['!', ['has', 'point_count']],
+        layout: { 'text-field': ['get', 'name'], 'text-size': 11.5, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-max-width': 11, 'text-optional': true, 'text-font': ['DIN Offc Pro Medium', 'Arial Unicode MS Regular'] },
+        paint: { 'text-color': dark ? '#EAF3F6' : '#172B4D', 'text-halo-color': dark ? '#0B1A22' : '#FFFFFF', 'text-halo-width': 1.4 } });
+    } catch (e) { /* style without fonts */ }
+    // The Standard styles dim layers at dusk unless they are marked as self-lit.
+    if (typeof map.setConfigProperty === 'function') [[pts, 'circle'], [src + '-halo', 'circle'], [src + '-rings', 'icon'], [src + '-names', 'text']].forEach(a => { try { if (map.getLayer(a[0])) map.setPaintProperty(a[0], a[1] + '-emissive-strength', 1); } catch (e) {} });
+    if (map['_h_' + src]) return;   // click and hover handlers survive a style change: attach once
+    map['_h_' + src] = true;
+    const rings = src + '-rings', cur = v => { map.getCanvas().style.cursor = v; };
+    map.on('click', pts, e => { const f = e.features && e.features[0], t = f && findTerminalById(f.properties.id); if (t) { userTouched(map); showPopup(t); } });
+    map.on('click', rings, e => {
+      const f = e.features && e.features[0]; if (!f) return; userTouched(map);
+      const at = f.geometry.coordinates, go = z => map.easeTo({ center: at, zoom: Math.min((z || map.getZoom() + 2) + 0.2, 12), duration: REDUCED ? 0 : 700 });
+      const s = map.getSource(src), r = s.getClusterExpansionZoom(f.properties.cluster_id, (err, z) => go(err ? 0 : z)); if (r && r.then) r.then(go, () => go(0));
+    });
+    let tip = null;
+    const hide = () => { cur(''); if (tip) { tip.remove(); tip = null; } };
+    const show = html => e => { cur('pointer'); if (!HOVER) return; const f = e.features && e.features[0]; if (!f) return; if (tip) tip.remove();
+      tip = new mapboxgl.Popup({ closeButton: false, closeOnClick: false, className: 'tb-tip', offset: 14, maxWidth: '260px' }).setLngLat(f.geometry.coordinates.slice()).setHTML(html(f.properties)).addTo(map); };
+    map.on('mouseenter', pts, show(p => { const t = findTerminalById(p.id) || {}; return esc(p.name) + '<small>' + esc([FACILITY_CATEGORIES[CATS[p.cat]].label, t.country, tbCapacityShort(t)].filter(x => x && x !== '\u2014').join(' \u00B7 ')) + '</small>'; }));
+    map.on('mouseenter', rings, show(p => (+p.point_count).toLocaleString() + ' facilities<small>' + CATS.map((k, i) => [+p['c' + i], FACILITY_CATEGORIES[k].label]).filter(a => a[0]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(a => esc(a[1]) + ' ' + a[0].toLocaleString()).join('<br>') + '</small>'));
+    map.on('mouseleave', pts, hide); map.on('mouseleave', rings, hide); map.on('movestart', hide);
+  }
+  const ringId = (p, dark) => 'dn|' + (dark ? 1 : 0) + '|' + p.point_count + CATS.map((k, i) => '|' + p['c' + i]).join('');
+  function userTouched(map) { if (map === G.map) G.spin = false; }
+  function select(t) {
+    const d = t ? FC([{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [+t.lng, +t.lat] } }]) : FC([]);
+    [[G.map, 'g-fac'], [mbMap, 'terminals']].forEach(a => { try { if (a[0] && a[0].getSource(a[1] + '-sel')) a[0].getSource(a[1] + '-sel').setData(d); } catch (e) {} });
+  }
+
+  // ── MAP VIEW ──
+  let current = null;                       // the filtered list, before the side panel narrows it to the view
+  const listNow = () => current || filteredTerminals();
+  window.buildTerminalLayers = function () {
+    mbMap.addSource('terminals-heat', { type: 'geojson', data: tbHeatOn ? toData(listNow()) : FC([]) });
+    mbMap.addLayer({ id: 'terminal-heat', type: 'heatmap', source: 'terminals-heat', maxzoom: 13, layout: { visibility: tbHeatOn ? 'visible' : 'none' }, paint: {
+      'heatmap-weight': ['interpolate', ['linear'], ['coalesce', ['get', 'cap'], 0], 0, 0.5, 500, 0.8, 2000, 1.3, 8000, 2],
+      'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 1, 0.7, 9, 2], 'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 1, 8, 4, 16, 8, 28, 11, 40],
+      'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', 0.15, 'rgba(47,163,124,0.45)', 0.35, '#2fa37c', 0.55, '#e8c170', 0.75, '#ff8c1a', 1, '#ff4136'],
+      'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.85, 12, 0.2] } });
+    addFacilityLayers(mbMap, 'terminals', 'terminal-points', ['dark', 'satellite', 'navNight'].indexOf(currentMainStyle) >= 0, toData(listNow()));
+    heatSync();
+    if (!mbMap._tbList) { mbMap._tbList = true; mbMap.on('moveend', panelSoon); }
+    if (selectedTerminal) select(selectedTerminal);
+    tbRenderMbShips(); tbSyncHeatButton(); updateDataSourceStatus(); panelSoon();
+  };
+  function heatSync() { try { if (mbMap.getLayer('terminals-rings')) mbMap.setLayoutProperty('terminals-rings', 'visibility', tbHeatOn ? 'none' : 'visible'); } catch (e) {} }
+  const oldHeat = window.toggleHeat;
+  window.toggleHeat = function () { oldHeat(); try { mbMap.getSource('terminals-heat').setData(tbHeatOn ? toData(listNow()) : FC([])); } catch (e) {} heatSync(); };
+  window.refreshMapboxSource = function (list) {
+    if (list) current = list;
+    try { tbMasterRefreshTerminals(); } catch (e) {}
+    if (!mbMap || !mbMap.getSource || !mbMap.getSource('terminals')) return;
+    const d = toData(listNow()); mbMap.getSource('terminals').setData(d);
+    if (tbHeatOn) mbMap.getSource('terminals-heat').setData(d);
+  };
+
+  // ── SIDE PANEL ── follows the map: countries when zoomed out, the largest facilities once zoomed in.
+  const PAGE = 25; let shown = PAGE, timer = 0, focus = '';   // focus: the country chosen in the list
+  const panelMap = () => { const v = tbActiveView(); return v === 'map' ? mbMap : v === 'master' ? masterMap : null; };
+  function panelSoon() { clearTimeout(timer); timer = setTimeout(() => { shown = PAGE; renderPanel(); }, 140); }
+  window.renderTerminalList = function (list) {
+    current = list; shown = PAGE;
+    try { tbUpdateCounts(); updateDataSourceStatus(); } catch (e) {}
+    if (tbIsMember()) {
+      const vis = list.filter(t => categoryVisible[facilityCategory(t)] !== false), nC = new Set(vis.map(t => t.country).filter(Boolean)).size;
+      const put = (id, v) => { const e = $(id); if (e) e.textContent = v; };
+      put('pillFacilities', vis.length.toLocaleString()); put('pillCountries', nC.toLocaleString()); put('statusScope', vis.length.toLocaleString() + ' facilities \u00B7 ' + nC + ' countries');
+    }
+    renderPanel();
+  };
+  function renderPanel() {
+    const el = $('terminal-list'); if (!el) return;
+    if (!tbIsMember()) { el.innerHTML = ''; return; }
+    const map = panelMap(); if (!map && el.childElementCount && !$('sidebar-facilities-view').offsetParent) return;   // panel not on screen
+    let list = listNow().filter(t => categoryVisible[facilityCategory(t)] !== false), b = null, z = 0;
+    try { b = map && map.getBounds(); z = map ? map.getZoom() : 0; } catch (e) {}
+    if (b && z > 1.8) list = list.filter(t => isFinite(t.lat) && isFinite(t.lng) && b.contains([+t.lng, +t.lat]));
+    if (focus) { const only = list.filter(t => t.country === focus); if (only.length && z > 2.2) list = only; else focus = ''; }
+    const back = focus ? '<button class="tv-back">\u2190 All countries</button>' : '';
+    const head = (h, n) => '<div class="tv-head">' + h + '<span>' + n + '</span></div>';
+    if (!list.length) { el.innerHTML = head('In this view', '0') + '<div class="tv-note">No facilities here with the current filters. Zoom out, or clear a filter.</div>'; return; }
+    if (z < 4 && !focus && !tbCompanyFilter && list.length > 60) {
+      const m = {}; list.forEach(t => { if (t.country) m[t.country] = (m[t.country] || 0) + 1; });
+      const rows = Object.entries(m).sort((a, c) => c[1] - a[1]), max = rows[0] ? rows[0][1] : 1;
+      el.innerHTML = head('Countries in view', rows.length) + '<div class="tv-note">' + list.length.toLocaleString() + ' facilities. Choose a country, or zoom in to list facilities.</div>' +
+        rows.slice(0, 12).map(r => '<button class="tv-row" data-country="' + esc(r[0]) + '"><b>' + esc(r[0]) + '</b><span>' + r[1].toLocaleString() + '</span><i style="--w:' + Math.max(2, Math.round(r[1] / max * 100)) + '%"></i></button>').join('');
+      return;
+    }
+    list.sort((a, c) => tbMarkerSizeFor(c) - tbMarkerSizeFor(a) || (+c.cap || 0) - (+a.cap || 0));
+    el.innerHTML = back + head(focus ? esc(focus) : 'In this view', list.length.toLocaleString()) + (list.length > shown ? '<div class="tv-note">Largest first. Zoom in to narrow the list.</div>' : '') +
+      list.slice(0, shown).map(t => { const c = tbCapacityShort(t); return '<div class="terminal-item' + (selectedTerminal && selectedTerminal.id === t.id ? ' active' : '') + '" role="button" tabindex="0" data-id="' + esc(t.id) + '"><div class="ti-name">' + esc(t.name) + '</div><div class="ti-meta"><span>' + esc([t.city, t.country].filter(Boolean).join(', ')) +
+        '</span></div><div class="ti-cap"><span style="color:' + getTypeColor(t) + ';">\u25CF</span> ' + FACILITY_CATEGORIES[facilityCategory(t)].label + (c && c !== '\u2014' ? ' \u00B7 ' + esc(c) : '') + '</div></div>'; }).join('') +
+      (list.length > shown ? '<button class="tv-more">Show ' + Math.min(PAGE, list.length - shown) + ' more</button>' : '');
+  }
+  function goCountry(c) {
+    focus = c; const map = panelMap(), p = listNow().filter(t => t.country === c && isFinite(t.lat) && isFinite(t.lng)); if (!map || !p.length) return;
+    const q = (a, f) => a[Math.min(a.length - 1, Math.floor(a.length * f))], la = p.map(t => +t.lat).sort((x, y) => x - y), lo = p.map(t => +t.lng).sort((x, y) => x - y);
+    map.fitBounds([[q(lo, 0.03), q(la, 0.03)], [q(lo, 0.97), q(la, 0.97)]], { padding: innerWidth > 1100 ? { top: 60, bottom: 60, left: 60, right: 320 } : 40, maxZoom: 8, duration: REDUCED ? 0 : 1100 });
+  }
+  $('terminal-list').addEventListener('click', e => {
+    const c = e.target.closest('[data-country]'), i = e.target.closest('.terminal-item');
+    if (c) goCountry(c.dataset.country); else if (e.target.closest('.tv-back')) { focus = ''; shown = PAGE; renderPanel(); } else if (i) selectTerminalFromList(i.dataset.id); else if (e.target.closest('.tv-more')) { shown += PAGE; renderPanel(); }
+  });
+  $('terminal-list').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('terminal-item')) selectTerminalFromList(e.target.dataset.id); });
+  { const h = $('term-count'); if (h && h.parentElement) h.parentElement.style.display = 'none'; }
+
+  // Open a facility and take the current map to it.
+  window.selectTerminalFromList = function (id) {
+    const t = findTerminalById(id); if (!t) return;
+    const v = tbActiveView(), m = v === 'map' ? mbMap : v === 'master' ? masterMap : null;
+    showPopup(t);
+    if (v === 'globe') globeFlyTo(t.lat, t.lng, getTypeColor(t));
+    else if (m && m.flyTo) m.flyTo({ center: [+t.lng, +t.lat], zoom: Math.max(m.getZoom(), 11), duration: REDUCED ? 0 : 1600 });
+    else if (map && v === 'map') map.setView([t.lat, t.lng], 9);
+  };
+
+  // ── GLOBE ── signed-in users get the Mapbox globe: space to street level in one movement, with place names.
+  // Visitors, and browsers where Mapbox cannot start, keep the original Three.js globe.
+  const G = { map: null, ok: false, failed: false, spin: !REDUCED, t0: 0, look: store('tb_globe_look') || 'dusk' };
+  const STD = 'mapbox://styles/mapbox/standard', LOOKS = {
+    dusk: { url: STD, light: 'dusk', fog: { color: 'rgb(24,52,66)', 'high-color': 'rgb(28,96,110)', 'horizon-blend': 0.03, 'space-color': 'rgb(5,12,18)', 'star-intensity': 0.5 } },
+    day: { url: STD, light: 'day', fog: { color: 'rgb(200,224,238)', 'high-color': 'rgb(60,130,190)', 'horizon-blend': 0.03, 'space-color': 'rgb(9,20,32)', 'star-intensity': 0.35 } },
+    satellite: { url: 'mapbox://styles/mapbox/satellite-streets-v12', fog: { color: 'rgb(150,185,210)', 'high-color': 'rgb(36,92,140)', 'horizon-blend': 0.03, 'space-color': 'rgb(4,9,15)', 'star-intensity': 0.6 } } };
+  if (!LOOKS[G.look]) G.look = 'dusk';
+  const panel = $('globe-panel');
+  { const d = document.createElement('div'); d.innerHTML = '<div id="globe-gl"></div><div class="map-controls" id="globe-ctl"><button class="map-btn" data-g="in" title="Zoom in" aria-label="Zoom in">+</button><button class="map-btn" data-g="out" title="Zoom out" aria-label="Zoom out">\u2212</button><button class="map-btn" data-g="home" title="Whole globe" aria-label="Whole globe">\u2299</button></div>' +
+      '<div class="tb-look" role="group" aria-label="Globe look">' + [['dusk', 'Dusk'], ['day', 'Day'], ['satellite', 'Satellite']].map(a => '<button data-look="' + a[0] + '">' + a[1] + '</button>').join('') + '</div>';
+    while (d.firstChild) panel.insertBefore(d.firstChild, panel.querySelector('.globe-overlay-top')); }
+  $('globe-ctl').addEventListener('click', e => { const g = e.target.dataset.g; if (!g || !G.map) return; G.spin = false; if (g === 'home') G.map.flyTo({ center: [55, 20], zoom: fitZoom(), pitch: 0, bearing: 0, duration: REDUCED ? 0 : 1600 }); else G.map[g === 'in' ? 'zoomIn' : 'zoomOut'](); });
+  panel.querySelector('.tb-look').addEventListener('click', e => { const k = e.target.dataset.look; if (!k || !G.map || k === G.look) return; const from = LOOKS[G.look].url; G.look = k; store('tb_globe_look', k); syncLook(); if (LOOKS[k].url === from) paintLook(); else G.map.setStyle(LOOKS[k].url); });
+  const syncLook = () => panel.querySelectorAll('[data-look]').forEach(b => { b.classList.toggle('on', b.dataset.look === G.look); b.setAttribute('aria-pressed', b.dataset.look === G.look); });
+  const fitZoom = () => { const m = Math.min(panel.clientWidth || 800, (panel.clientHeight || 700) - 60); return Math.max(0.6, Math.log2(0.84 * m * Math.PI / 512)); };
+  const canGL = () => tbIsMember() && !G.failed && typeof mapboxgl !== 'undefined' && !!mapboxgl.accessToken && (typeof mapboxgl.supported !== 'function' || mapboxgl.supported());
+  function paintLook() {
+    const L = LOOKS[G.look], m = G.map, cfg = (k, v) => { try { m.setConfigProperty('basemap', k, v); } catch (e) {} };
+    if (L.light && m.setConfigProperty) { cfg('lightPreset', L.light); ['showRoadLabels', 'showPointOfInterestLabels', 'showTransitLabels', 'show3dObjects'].forEach(k => cfg(k, false)); }
+    try { m.setFog(L.fog); } catch (e) {}
+  }
+  function dropGL() { if (!G.map) return; try { G.map.remove(); } catch (e) {} G.map = null; G.ok = false; panel.classList.remove('gl'); $('globe-gl').innerHTML = ''; globeBuilt = false; }
+  function fallBack(why) { if (G.ok || !G.map) return; console.warn('[TANK BAZAAR] Mapbox globe not available, using the built-in globe:', why); G.failed = true; dropGL(); onGlobeShown(); }
+  function startGL() {
+    if (globeBuilt && globeCleanup) { globeCleanup(); globeCleanup = null; }
+    panel.classList.add('gl'); globeBuilt = true; G.ok = false; G.t0 = performance.now(); syncLook(); $('globeLoading').style.display = 'none';
+    const m = G.map = new mapboxgl.Map({ container: 'globe-gl', style: LOOKS[G.look].url, projection: 'globe', center: [55, 20], zoom: fitZoom(), minZoom: 0.5, maxZoom: 17, attributionControl: true });
+    m.on('style.load', () => {
+      if (G.map !== m) return; paintLook();
+      try { addFacilityLayers(m, 'g-fac', 'g-fac-pt', G.look !== 'day', toData(globeDestinations().map(d => d.terminal))); } catch (e) { fallBack(e.message); return; }
+      G.ok = true; shipsGL(); if (selectedTerminal) select(selectedTerminal);
+    });
+    m.on('error', e => { const s = e && e.error && e.error.status; if (!G.ok && (s === 401 || s === 403 || s === 404)) setTimeout(() => fallBack('status ' + s), 0); });
+    setTimeout(() => { if (G.map === m) fallBack('timed out'); }, 20000);
+    ['mousedown', 'touchstart', 'wheel'].forEach(ev => m.on(ev, () => { G.spin = false; }));
+    m.on('moveend', turn); m.on('load', turn);
+    tbGlobeStats(globeDestinations());
+  }
+  // A slow turn until the first touch (or 90 seconds), so the globe is never a moving target.
+  function turn() {
+    const m = G.map; if (!m || !G.spin || !G.ok || selectedTerminal || !tbGlobeActive() || m.getZoom() > 3.4 || performance.now() - G.t0 > 90000) return;
+    const c = m.getCenter(); m.easeTo({ center: [c.lng + 2.2, c.lat], duration: 1000, easing: n => n });
+  }
+  const old = { shown: window.onGlobeShown, refresh: window.refreshGlobe, fly: window.globeFlyTo, ships: window.buildGlobeShipMarkers, pulse: window.startGlobeShipPulse, view: window.switchView, popup: window.renderPopup, hide: window.hidePopupOnly };
+  window.onGlobeShown = function () { if (!canGL()) { if (G.map) dropGL(); return old.shown(); } if (G.map) { G.map.resize(); turn(); } else startGL(); };
+  window.refreshGlobe = function () {
+    if (G.map && canGL()) { const d = globeDestinations(); try { if (G.map.getSource('g-fac')) G.map.getSource('g-fac').setData(toData(d.map(x => x.terminal))); } catch (e) {} tbGlobeStats(d); return; }
+    if (G.map) dropGL();
+    old.refresh();
+  };
+  window.globeFlyTo = function (lat, lon, color) { if (!G.map) return old.fly(lat, lon, color); G.spin = false; G.map.flyTo({ center: [+lon, +lat], zoom: Math.max(G.map.getZoom(), 9.6), duration: REDUCED ? 0 : 2600, curve: 1.5 }); return true; };
+  function shipsGL() {
+    const m = G.map; if (!m || !G.ok) return;
+    try {
+      [['tb-ship-moving', '#4fd1ff'], ['tb-ship-still', '#9fb0aa']].forEach(a => { if (!m.hasImage(a[0])) { const i = tbShipImage(a[1]); if (i) m.addImage(a[0], i, { pixelRatio: 2 }); } });
+      const d = globeShipsVisible ? tbShipGeoJSON() : FC([]);
+      if (m.getSource('g-ships')) m.getSource('g-ships').setData(d);
+      else { m.addSource('g-ships', { type: 'geojson', data: d }); m.addLayer({ id: 'g-ships', type: 'symbol', source: 'g-ships', layout: { 'icon-image': ['case', ['==', ['get', 'moving'], 1], 'tb-ship-moving', 'tb-ship-still'], 'icon-rotate': ['get', 'cog'], 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.55, 8, 1] } });
+        if (m.setConfigProperty) try { m.setPaintProperty('g-ships', 'icon-emissive-strength', 1); } catch (e) {} }
+      if (!m._shipClick) { m._shipClick = true; m.on('click', 'g-ships', e => { const f = e.features && e.features[0], s = f && ships[f.properties.i]; if (s) { G.spin = false; new mapboxgl.Popup({ offset: 10 }).setLngLat(f.geometry.coordinates).setHTML(tbShipPopupHTML(s)).addTo(m); } }); }
+    } catch (e) { console.warn('globe ships', e); }
+    const c = $('globeShipCount'), n = tbShipsWithPos().length; if (c) c.textContent = globeShipsVisible && n ? '(' + n + ')' : '';
+  }
+  window.buildGlobeShipMarkers = function () { if (G.map) shipsGL(); else old.ships(); };
+  window.startGlobeShipPulse = function () { if (!G.map) old.pulse(); };
+
+  // ── DETAIL CARD ── highlight on the map; closes when you move to another page.
+  window.renderPopup = function (t) { old.popup(t); select(t); if (tbActiveView() === 'globe' && G.map && G.ok) { G.spin = false; if (!G.map.isMoving()) G.map.easeTo({ center: [+t.lng, +t.lat], duration: REDUCED ? 0 : 600 }); } };
+  window.hidePopupOnly = function () { old.hide(); select(null); };
+  window.switchView = function (v, fromRoute) {
+    const p = $('terminal-popup'), was = tbActiveView();
+    if (p && p.style.display === 'block' && v !== was) { hidePopupOnly(); _modalHistoryOwned = false; }
+    old.view(v, fromRoute); panelSoon();
+  };
+
+  // ── MASTER AND RIG MAPS ── same marker sizing: small when zoomed out, no glow.
+  function tune(m, set) { if (m) set.forEach(a => { try { if (m.getLayer(a[0])) m.setPaintProperty(a[0], a[1], a[2]); } catch (e) {} }); }
+  const oldMaster = window.buildMasterLayers;
+  window.buildMasterLayers = function () {
+    oldMaster();
+    const oil = (a, b, c) => ['interpolate', ['linear'], ['get', 'oilNum'], 0, a, 250000, b, 1421000, c];
+    tune(masterMap, [['m-term-glow', 'circle-opacity', 0], ['m-term-point', 'circle-radius', RADIUS(0.62)], ['m-term-point', 'circle-stroke-width', STROKE], ['m-term-point', 'circle-stroke-color', '#FFFFFF'],
+      ['m-term-approx', 'circle-radius', ['interpolate', ['linear'], ['zoom'], 1, ['*', ['get', 'size'], 0.3], 8, ['+', ['*', ['get', 'size'], 0.58], 3]]], ['m-rig-dot', 'circle-radius', ['interpolate', ['linear'], ['zoom'], 1, oil(1.8, 3.5, 6.5), 6, oil(4.5, 9, 15)]], ['m-rig-dot', 'circle-stroke-width', STROKE],
+      ['m-field-point', 'circle-radius', ['interpolate', ['linear'], ['zoom'], 1, ['interpolate', ['linear'], ['get', 'oilprod'], 0, 0.9, 5, 1.6, 300, 3.6], 6, ['interpolate', ['linear'], ['get', 'oilprod'], 0, 2.6, 5, 4.4, 300, 8.5]]]]);
+    if (!masterMap._tbList) { masterMap._tbList = true; masterMap.on('moveend', panelSoon); }
+  };
+  if (typeof window.buildRigLayers === 'function') { const o = window.buildRigLayers; window.buildRigLayers = function () { o(); const oil = (a, b, c) => ['interpolate', ['linear'], ['get', 'oilNum'], 0, a, 250000, b, 1421000, c];
+    tune(rigMap, [['rig-glow', 'circle-opacity', ['interpolate', ['linear'], ['zoom'], 3, 0, 7, 0.15]], ['rig-dot', 'circle-radius', ['interpolate', ['linear'], ['zoom'], 1, oil(2, 4, 7.5), 6, oil(5, 10, 17)]], ['rig-dot', 'circle-stroke-width', STROKE]]); }; }
+
+  // ── STATUS LINE ── says what is really loaded; "Live AIS" shows only while live ship data is on.
+  window.updateDataSourceStatus = function () {
+    const el = $('dataSourceStatus'), n = (typeof terminals !== 'undefined' && terminals.length) || 0, live = !!DataService.isLive.ships; if (!el) return;
+    el.innerHTML = tbIsMember() ? (n ? '<strong style="color:var(--accent3);">\u25CF</strong> Facility data loaded \u00B7 Maps: Mapbox, OpenStreetMap' : 'Loading facility data\u2026') : 'Preview \u00B7 sign in for the full data';
+    document.querySelectorAll('.live-badge').forEach(b => { b.style.display = live ? '' : 'none'; });
+  };
+
+  // ── MAP STYLE PICKER AND LEGENDS ──
+  ['main', 'master', 'pipe', 'rig'].forEach(k => {
+    const s = $(k + 'StyleSwitcher'); if (!s) return; s.classList.add('tb-sw');
+    s.querySelectorAll('.product-tag').forEach(t => { if (Object.keys(t.dataset).some(d => /style$/.test(d))) { t.classList.add('tb-sw-opt'); t.setAttribute('role', 'button'); t.tabIndex = 0; } });
+    s.addEventListener('click', e => { if (e.target.closest('.tb-sw-opt')) s.classList.toggle('open'); });
+    s.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('tb-sw-opt')) e.target.click(); });
+    document.addEventListener('click', e => { if (!s.contains(e.target)) s.classList.remove('open'); });
+  });
+  document.querySelectorAll('.map-legend').forEach(l => {
+    const b = document.createElement('button'); b.className = 'tb-leg-btn'; b.type = 'button';
+    const paint = () => { const min = l.classList.contains('tb-min'); b.innerHTML = 'Legend and layers <span aria-hidden="true">' + (min ? '\u25B4' : '\u25BE') + '</span>'; b.setAttribute('aria-expanded', !min); };
+    if ((store('tb_legend') || (innerWidth < 1100 ? 'min' : 'open')) === 'min') l.classList.add('tb-min');
+    b.onclick = () => { l.classList.toggle('tb-min'); store('tb_legend', l.classList.contains('tb-min') ? 'min' : 'open'); paint(); }; l.prepend(b); paint();
+  });
+
+  // ── QUICK SEARCH (Ctrl K or /) ── facilities, companies, pipelines and rigs from one box.
+  const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  let idx = null, idxKey = '', pos = 0, hits = [];
+  function build() {
+    const co = (typeof CompanyStore !== 'undefined' && CompanyStore.list) || [], pi = (typeof PIPE_DATA_RAW !== 'undefined' && PIPE_DATA_RAW) || [], ri = (typeof RIG_DATA_RAW !== 'undefined' && RIG_DATA_RAW && RIG_DATA_RAW.rigs) || [];
+    const key = [terminals.length, co.length, pi.length, ri.length].join(); if (key === idxKey) return; idxKey = key; idx = [];
+    const add = (g, n, sub, extra, go, w) => idx.push({ g, n, sub, f: fold(n), x: fold(n + ' ' + sub + ' ' + (extra || '')), go, w: w || 0 });
+    terminals.forEach(t => add('Facilities', t.name, [t.city, t.country].filter(Boolean).join(', '), (t.altNames || []).join(' '), () => { const v = tbActiveView(); if (['globe', 'map', 'master'].indexOf(v) < 0) switchView('map'); setTimeout(() => selectTerminalFromList(t.id), v === tbActiveView() ? 0 : 500); }, tbMarkerSizeFor(t) / 100));
+    co.forEach(c => add('Companies', c.n, ((c.f && c.f.length) || 0) + ' facilities', '', () => { location.hash = '#/company/' + c.s; }, Math.min(0.5, ((c.f && c.f.length) || 0) / 200)));
+    if (pi.length) { const k = tbPipeKeys(); pi.forEach((p, i) => add('Pipelines', p.n, '', '', () => { location.hash = '#/pipeline/' + k[i]; })); }
+    if (ri.length) { const k = tbRigKeys(); ri.forEach((r, i) => add('Rigs', r.n, r.c || '', r.fld, () => { location.hash = '#/rig/' + k[i]; })); }
+  }
+  const pal = document.createElement('div'); pal.id = 'tbPal'; pal.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-label="Search"><input type="text" id="tbPalQ" autocomplete="off" spellcheck="false" placeholder="Search facilities, companies, pipelines, rigs" aria-label="Search"><div id="tbPalRes"></div></div>'; document.body.appendChild(pal);
+  function find(q) {
+    const w = fold(q).split(/\s+/).filter(Boolean), out = $('tbPalRes'); hits = []; pos = 0;
+    if (!w.length) { out.innerHTML = '<div class="tb-pal-empty">Type a name, city or country. Use the arrow keys and Enter to open a result.</div>'; return; }
+    const by = {}, whole = w.join(' ');
+    idx.forEach(r => { if (!w.every(a => r.x.indexOf(a) >= 0)) return; const s = (r.f === whole ? 6 : r.f.indexOf(whole) === 0 ? 4 : r.f.indexOf(' ' + whole) >= 0 ? 3 : w.every(a => r.f.indexOf(a) >= 0) ? 2 : 0) + r.w; (by[r.g] = by[r.g] || []).push([s, r]); });
+    let h = ''; const gs = Object.keys(by), cap = gs.length > 1 ? 6 : 14;
+    gs.sort((a, b) => Math.max(...by[b].slice(0, 4000).map(x => x[0])) - Math.max(...by[a].slice(0, 4000).map(x => x[0])));
+    gs.forEach(g => { h += '<h5>' + g + ' (' + by[g].length.toLocaleString() + ')</h5>'; by[g].sort((a, b) => b[0] - a[0]).slice(0, cap).forEach(x => { h += '<button class="tb-pr" data-i="' + hits.length + '"><span>' + esc(x[1].n) + '</span><small>' + esc(x[1].sub) + '</small></button>'; hits.push(x[1]); }); });
+    out.innerHTML = h || '<div class="tb-pal-empty">Nothing found for \u201C' + esc(q) + '\u201D.</div>'; out.scrollTop = 0; mark();
+  }
+  const mark = () => pal.querySelectorAll('.tb-pr').forEach((b, i) => { b.classList.toggle('on', i === pos); if (i === pos) b.scrollIntoView({ block: 'nearest' }); });
+  const close = () => { pal.classList.remove('on'); };
+  const pick = i => { const r = hits[i]; if (r) { close(); closeDrawer(); r.go(); } };
+  window.tbOpenSearch = function () { if (!tbIsMember()) { tbPromptSignIn(); return; } build(); pal.classList.add('on'); const q = $('tbPalQ'); q.value = ''; find(''); q.focus(); };
+  $('tbPalQ').addEventListener('input', e => find(e.target.value));
+  pal.addEventListener('mousedown', e => { if (e.target === pal) close(); });
+  $('tbPalRes').addEventListener('click', e => { const b = e.target.closest('.tb-pr'); if (b) pick(+b.dataset.i); });
+  document.addEventListener('keydown', e => {
+    const open = pal.classList.contains('on');
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open ? close() : tbOpenSearch(); return; }
+    if (!open) { if (e.key === '/' && !e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !document.activeElement.isContentEditable && tbIsMember()) { e.preventDefault(); tbOpenSearch(); } return; }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (hits.length) { pos = (pos + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length; mark(); } }
+    else if (e.key === 'Enter') { e.preventDefault(); pick(pos); }
+  }, true);
+  { const r = document.querySelector('.header-right'); if (r) { const b = document.createElement('button'); b.className = 'tb-find'; b.type = 'button'; b.setAttribute('aria-label', 'Search'); b.onclick = () => tbOpenSearch();
+      b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>Ctrl K</kbd>'; r.prepend(b); } }
+
+  window._tbUI2 = { G, renderPanel, ringImage };
+})();
+</script>
 </body>
 </html>
